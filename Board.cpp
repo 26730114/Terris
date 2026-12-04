@@ -8,6 +8,9 @@ int main() {
     SDL_Renderer* renderer;
     SDL_CreateWindowAndRenderer("Terris", W * CELL, H * CELL, 0, &window, &renderer);
 
+    int px = 3, py = 0;
+    Uint64 lastDrop = SDL_GetTicks();
+
     bool running = true;
     while (running) {
         SDL_Event e;
@@ -16,8 +19,19 @@ int main() {
             if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE) running = false;
         }
 
+        if (SDL_GetTicks() - lastDrop >= 500) {
+            lastDrop = SDL_GetTicks();
+            if (py < H - 1) py++;
+        }
+
         SDL_SetRenderDrawColor(renderer, 20, 20, 30, 255);
         SDL_RenderClear(renderer);
+
+        SDL_SetRenderDrawColor(renderer, 0, 200, 220, 255);
+        for (int i = 0; i < 4; i++) {
+            SDL_FRect cell = {(float)(px + i) * CELL, (float)py * CELL, CELL, CELL};
+            SDL_RenderFillRect(renderer, &cell);
+        }
 
         SDL_SetRenderDrawColor(renderer, 70, 70, 90, 255);
         for (int x = 0; x <= W; x++)
