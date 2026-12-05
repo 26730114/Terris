@@ -38,6 +38,23 @@ bool fits(int px, int py) {
     return true;
 }
 
+void rotate(int px, int py) {
+    Cell old[4];
+    int minX = 0, minY = 0;
+    for (int i = 0; i < 4; i++) {
+        old[i] = piece[i];
+        piece[i] = {-old[i].y, old[i].x};
+        if (piece[i].x < minX) minX = piece[i].x;
+        if (piece[i].y < minY) minY = piece[i].y;
+    }
+    for (Cell& c : piece) {
+        c.x -= minX;
+        c.y -= minY;
+    }
+    if (!fits(px, py))
+        for (int i = 0; i < 4; i++) piece[i] = old[i];
+}
+
 void lockPiece(int px, int py) {
     for (Cell c : piece)
         board[py + c.y][px + c.x] = type + 1;
@@ -59,6 +76,7 @@ int main() {
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_EVENT_QUIT) running = false;
             if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE) running = false;
+            if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_UP) rotate(px, py);
         }
 
         if (SDL_GetTicks() - lastDrop >= 500) {
