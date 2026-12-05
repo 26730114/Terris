@@ -2,6 +2,15 @@
 
 const int W = 10, H = 20, CELL = 30;
 
+struct Cell { int x, y; };
+Cell piece[4] = {{0,0},{1,0},{2,0},{3,0}};
+
+bool fits(int px, int py) {
+    for (Cell c : piece)
+        if (py + c.y >= H) return false;
+    return true;
+}
+
 int main() {
     SDL_Init(SDL_INIT_VIDEO);
     SDL_Window* window;
@@ -21,16 +30,16 @@ int main() {
 
         if (SDL_GetTicks() - lastDrop >= 500) {
             lastDrop = SDL_GetTicks();
-            if (py < H - 1) py++;
+            if (fits(px, py + 1)) py++;
         }
 
         SDL_SetRenderDrawColor(renderer, 20, 20, 30, 255);
         SDL_RenderClear(renderer);
 
         SDL_SetRenderDrawColor(renderer, 0, 200, 220, 255);
-        for (int i = 0; i < 4; i++) {
-            SDL_FRect cell = {(float)(px + i) * CELL, (float)py * CELL, CELL, CELL};
-            SDL_RenderFillRect(renderer, &cell);
+        for (Cell c : piece) {
+            SDL_FRect r = {(float)(px + c.x) * CELL, (float)(py + c.y) * CELL, CELL, CELL};
+            SDL_RenderFillRect(renderer, &r);
         }
 
         SDL_SetRenderDrawColor(renderer, 70, 70, 90, 255);
