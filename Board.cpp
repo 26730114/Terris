@@ -30,8 +30,11 @@ void loadPiece() {
 }
 
 bool fits(int px, int py) {
-    for (Cell c : piece)
-        if (py + c.y >= H || board[py + c.y][px + c.x]) return false;
+    for (Cell c : piece) {
+        int x = px + c.x, y = py + c.y;
+        if (x < 0 || x >= W || y >= H) return false;
+        if (board[y][x]) return false;
+    }
     return true;
 }
 
