@@ -4,11 +4,17 @@ const int W = 10, H = 20, CELL = 30;
 
 struct Cell { int x, y; };
 Cell piece[4] = {{0,0},{1,0},{2,0},{3,0}};
+int board[H][W];
 
 bool fits(int px, int py) {
     for (Cell c : piece)
-        if (py + c.y >= H) return false;
+        if (py + c.y >= H || board[py + c.y][px + c.x]) return false;
     return true;
+}
+
+void lockPiece(int px, int py) {
+    for (Cell c : piece)
+        board[py + c.y][px + c.x] = 1;
 }
 
 int main() {
@@ -31,10 +37,23 @@ int main() {
         if (SDL_GetTicks() - lastDrop >= 500) {
             lastDrop = SDL_GetTicks();
             if (fits(px, py + 1)) py++;
+            else {
+                lockPiece(px, py);
+                px = 3; py = 0;
+                if (!fits(px, py)) SDL_memset(board, 0, sizeof(board));
+            }
         }
 
         SDL_SetRenderDrawColor(renderer, 20, 20, 30, 255);
         SDL_RenderClear(renderer);
+
+        SDL_SetRenderDrawColor(renderer, 0, 200, 220, 255);
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+                if (board[y][x]) {
+                    SDL_FRect r = {(float)x * CELL, (float)y * CELL, CELL, CELL};
+                    SDL_RenderFillRect(renderer, &r);
+                }
 
         SDL_SetRenderDrawColor(renderer, 0, 200, 220, 255);
         for (Cell c : piece) {
