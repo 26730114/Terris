@@ -12,6 +12,15 @@ Cell shapes[7][4] = {
     {{0,0},{0,1},{1,1},{2,1}},
     {{2,0},{0,1},{1,1},{2,1}}
 };
+SDL_Color colors[7] = {
+    {0, 200, 220, 255},
+    {230, 210, 0, 255},
+    {160, 60, 200, 255},
+    {40, 200, 60, 255},
+    {220, 40, 40, 255},
+    {40, 80, 220, 255},
+    {240, 140, 0, 255}
+};
 int type = 0;
 Cell piece[4];
 int board[H][W];
@@ -28,7 +37,7 @@ bool fits(int px, int py) {
 
 void lockPiece(int px, int py) {
     for (Cell c : piece)
-        board[py + c.y][px + c.x] = 1;
+        board[py + c.y][px + c.x] = type + 1;
 }
 
 int main() {
@@ -64,15 +73,16 @@ int main() {
         SDL_SetRenderDrawColor(renderer, 20, 20, 30, 255);
         SDL_RenderClear(renderer);
 
-        SDL_SetRenderDrawColor(renderer, 0, 200, 220, 255);
         for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++)
                 if (board[y][x]) {
+                    SDL_Color k = colors[board[y][x] - 1];
+                    SDL_SetRenderDrawColor(renderer, k.r, k.g, k.b, 255);
                     SDL_FRect r = {(float)x * CELL, (float)y * CELL, CELL, CELL};
                     SDL_RenderFillRect(renderer, &r);
                 }
 
-        SDL_SetRenderDrawColor(renderer, 0, 200, 220, 255);
+        SDL_SetRenderDrawColor(renderer, colors[type].r, colors[type].g, colors[type].b, 255);
         for (Cell c : piece) {
             SDL_FRect r = {(float)(px + c.x) * CELL, (float)(py + c.y) * CELL, CELL, CELL};
             SDL_RenderFillRect(renderer, &r);
