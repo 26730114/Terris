@@ -3,8 +3,22 @@
 const int W = 10, H = 20, CELL = 30;
 
 struct Cell { int x, y; };
-Cell piece[4] = {{0,0},{1,0},{2,0},{3,0}};
+Cell shapes[7][4] = {
+    {{0,0},{1,0},{2,0},{3,0}},
+    {{0,0},{1,0},{0,1},{1,1}},
+    {{1,0},{0,1},{1,1},{2,1}},
+    {{1,0},{2,0},{0,1},{1,1}},
+    {{0,0},{1,0},{1,1},{2,1}},
+    {{0,0},{0,1},{1,1},{2,1}},
+    {{2,0},{0,1},{1,1},{2,1}}
+};
+int type = 0;
+Cell piece[4];
 int board[H][W];
+
+void loadPiece() {
+    for (int i = 0; i < 4; i++) piece[i] = shapes[type][i];
+}
 
 bool fits(int px, int py) {
     for (Cell c : piece)
@@ -23,6 +37,7 @@ int main() {
     SDL_Renderer* renderer;
     SDL_CreateWindowAndRenderer("Terris", W * CELL, H * CELL, 0, &window, &renderer);
 
+    loadPiece();
     int px = 3, py = 0;
     Uint64 lastDrop = SDL_GetTicks();
 
@@ -39,6 +54,8 @@ int main() {
             if (fits(px, py + 1)) py++;
             else {
                 lockPiece(px, py);
+                type = (type + 1) % 7;
+                loadPiece();
                 px = 3; py = 0;
                 if (!fits(px, py)) SDL_memset(board, 0, sizeof(board));
             }
