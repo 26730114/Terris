@@ -14,7 +14,16 @@ int shapes[7][4][4] = {
     {{1,0,0},{1,1,1}},
     {{0,0,1},{1,1,1}}
 };
-int cur[4][4], px, py, score = 0;
+int cur[4][4], px, py, score = 0, level = 1, totalLines = 0;
+
+int calcLevel(int lines) {
+    return 1 + lines / 10;
+}
+
+int getDropTicks(int curLevel) {
+    int ticks = 11 - curLevel;
+    return ticks < 2 ? 2 : ticks;
+}
 
 bool fits(int s[4][4], int x, int y) {
     for (int i = 0; i < 4; i++)
@@ -56,7 +65,10 @@ void lockPiece() {
         if (full) {
             for (int k = y; k > 0; k--)
                 for (int x = 0; x < W; x++) board[k][x] = board[k - 1][x];
+            for (int x = 0; x < W; x++) board[0][x] = 0;
             score += 100;
+            totalLines++;
+            level = calcLevel(totalLines);
             y++;
         }
     }
@@ -73,7 +85,9 @@ void draw() {
         }
         cout << "|\n";
     }
-    cout << "+----------+\nScore: " << score << "\n" << flush;
+    cout << "+----------+\nScore: " << score
+         << "  Level: " << level
+         << "  Lines: " << totalLines << "\n" << flush;
 }
 
 int main() {
@@ -90,7 +104,7 @@ int main() {
             if (c == 's' && fits(cur, px, py + 1)) py++;
             if (c == 'w') rotate();
         }
-        if (++tick >= 5) {
+        if (++tick >= getDropTicks(level)) {
             tick = 0;
             if (fits(cur, px, py + 1)) py++;
             else {
@@ -99,7 +113,7 @@ int main() {
             }
         }
         draw();
-        usleep(100000);
+        usleep(50000);
     }
     system("stty sane");
     cout << "Game Over! Score: " << score << endl;
