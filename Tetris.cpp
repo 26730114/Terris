@@ -16,6 +16,18 @@ int shapes[7][4][4] = {
 };
 int cur[4][4], px, py, score = 0, level = 1, totalLines = 0;
 
+int calcLineScore(int linesCleared, int curLevel) {
+    static const int table[5] = {0, 100, 300, 500, 800};
+    if (linesCleared < 0) return 0;
+    if (linesCleared > 4) linesCleared = 4;
+    return table[linesCleared] * curLevel;
+}
+
+void addDropScore(int cells, bool isHardDrop) {
+    if (cells <= 0) return;
+    score += cells * (isHardDrop ? 2 : 1);
+}
+
 int calcLevel(int lines) {
     return 1 + lines / 10;
 }
@@ -59,6 +71,7 @@ void lockPiece() {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             if (cur[i][j]) board[py + i][px + j] = 1;
+    int cleared = 0;
     for (int y = H - 1; y >= 0; y--) {
         bool full = true;
         for (int x = 0; x < W; x++) if (!board[y][x]) full = false;
@@ -66,11 +79,14 @@ void lockPiece() {
             for (int k = y; k > 0; k--)
                 for (int x = 0; x < W; x++) board[k][x] = board[k - 1][x];
             for (int x = 0; x < W; x++) board[0][x] = 0;
-            score += 100;
-            totalLines++;
-            level = calcLevel(totalLines);
+            cleared++;
             y++;
         }
+    }
+    if (cleared > 0) {
+        score += calcLineScore(cleared, level);
+        totalLines += cleared;
+        level = calcLevel(totalLines);
     }
 }
 
@@ -83,11 +99,13 @@ void draw() {
             bool c = i >= 0 && i < 4 && j >= 0 && j < 4 && cur[i][j];
             cout << (board[y][x] || c ? "#" : " ");
         }
-        cout << "|\n";
+        cout << "|";
+        if (y == 1) cout << "  Score: " << score;
+        else if (y == 2) cout << "  Level: " << level;
+        else if (y == 3) cout << "  Lines: " << totalLines;
+        cout << "\n";
     }
-    cout << "+----------+\nScore: " << score
-         << "  Level: " << level
-         << "  Lines: " << totalLines << "\n" << flush;
+    cout << "+----------+\n" << flush;
 }
 
 int main() {
@@ -101,7 +119,10 @@ int main() {
             if (c == 'q') { system("stty sane"); return 0; }
             if (c == 'a' && fits(cur, px - 1, py)) px--;
             if (c == 'd' && fits(cur, px + 1, py)) px++;
-            if (c == 's' && fits(cur, px, py + 1)) py++;
+            if (c == 's' && fits(cur, px, py + 1)) {
+                py++;
+                addDropScore(1, false);
+            }
             if (c == 'w') rotate();
         }
         if (++tick >= getDropTicks(level)) {
