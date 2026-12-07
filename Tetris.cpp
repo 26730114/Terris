@@ -29,6 +29,15 @@ void addDropScore(int cells, bool isHardDrop) {
     score += cells * (isHardDrop ? 2 : 1);
 }
 
+int calcLevel(int lines) {
+    return 1 + lines / 10;
+}
+
+int getDropTicks(int curLevel) {
+    int ticks = 11 - curLevel;
+    return ticks < 2 ? 2 : ticks;
+}
+
 bool fits(int s[4][4], int x, int y) {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
@@ -87,8 +96,9 @@ void lockPiece() {
         }
     }
     if (cleared > 0) {
-        totalLines += cleared;
         score += calcLineScore(cleared, level);
+        totalLines += cleared;
+        level = calcLevel(totalLines);
     }
 }
 
@@ -132,7 +142,7 @@ int main() {
             }
             if (c == 'w') rotate();
         }
-        if (!gameOver && ++tick >= 5) {
+        if (!gameOver && ++tick >= getDropTicks(level)) {
             tick = 0;
             if (fits(cur, px, py + 1)) py++;
             else {
@@ -141,7 +151,7 @@ int main() {
             }
         }
         draw();
-        usleep(100000);
+        usleep(50000);
     }
     system("stty sane");
     return 0;
