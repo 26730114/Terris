@@ -1,4 +1,6 @@
 #include <cassert>
+#include <cstdio>
+#include <fstream>
 #include <iostream>
 
 #define main tetris_main
@@ -17,7 +19,18 @@ static void loadShape(int idx) {
             cur[i][j] = shapes[idx][i][j];
 }
 
+static void writeTextFile(const char* path, const char* content) {
+    std::ofstream fout(path, std::ios::trunc);
+    assert(fout.is_open());
+    fout << content;
+}
+
 int main() {
+    const char* tmpHighScore = "/tmp/terris_test_highscore.txt";
+    HIGHSCORE_FILE = tmpHighScore;
+    std::remove(tmpHighScore);
+    highScore = 0;
+
     // TC-01: Boundary and collision checks in fits()
     resetGame();
     loadShape(1); // O-piece (2x2 at top-left of 4x4)
@@ -29,7 +42,7 @@ int main() {
     assert(!fits(cur, 4, 4));
     assert(fits(cur, 0, 4));
 
-    // TC-02: Rotation succeeds when clear and is blocked near wall
+    // TC-02: Rotation succeeds when clear and is blocked when all kicks collide
     resetGame();
     loadShape(2); // T-piece
     px = 4; py = 4;
@@ -44,7 +57,7 @@ int main() {
             if (before[i][j] != cur[i][j]) changed = true;
     assert(changed);
 
-    // Block rotation with wall/occupied cell
+    // Block rotation across all wall-kick offsets
     resetGame();
     loadShape(0); // I-piece horizontal at row 1
     px = 0; py = 0;
@@ -134,6 +147,37 @@ int main() {
             assert(board[y][x] == 0);
     assert(fits(cur, px, py));
 
+    // TC-11: High score file persistence & resilience to missing/corrupted files
+    std::remove(tmpHighScore);
+    assert(loadHighScore(tmpHighScore) == 0); // missing file -> 0
+
+    highScore = 0;
+    score = 1250;
+    updateHighScore(tmpHighScore);
+    assert(highScore == 1250);
+    assert(loadHighScore(tmpHighScore) == 1250);
+
+    score = 400; // lower score must not overwrite saved high score
+    updateHighScore(tmpHighScore);
+    assert(highScore == 1250);
+    assert(loadHighScore(tmpHighScore) == 1250);
+
+    writeTextFile(tmpHighScore, "");
+    assert(loadHighScore(tmpHighScore) == 0); // empty file -> 0
+
+    writeTextFile(tmpHighScore, "corrupted_text\n");
+    assert(loadHighScore(tmpHighScore) == 0); // non-numeric -> 0
+
+    writeTextFile(tmpHighScore, "500abc\n");
+    assert(loadHighScore(tmpHighScore) == 0); // trailing garbage -> 0
+
+    writeTextFile(tmpHighScore, "-250\n");
+    assert(loadHighScore(tmpHighScore) == 0); // negative value -> 0
+
+    writeTextFile(tmpHighScore, "999999999999\n");
+    assert(loadHighScore(tmpHighScore) == 2147483647); // clamp to INT_MAX
+
+    // TC-12: Board helpers and 7 tetromino definitions + colors
     resetGame();
     board[3][4] = 5;
     assert(getCell(4, 3) == 5);
@@ -157,6 +201,7 @@ int main() {
     lockPiece();
     assert(getCell(1, 0) == 3);
 
+    // TC-13: Wall kick and O-piece rotation invariance
     resetGame();
     initBoard();
     loadShape(1);
@@ -184,6 +229,7 @@ int main() {
     assert(px == 0);
     assert(fits(cur, px, py));
 
+    // TC-14: Drop distance calculation
     initBoard();
     loadShape(1);
     px = 0; py = 0;
@@ -193,6 +239,7 @@ int main() {
     py = 8;
     assert(dropDistance() == 0);
 
+    // TC-15: Cleared row return count and non-consecutive row clearing
     resetGame();
     initBoard();
     for (int x = 0; x < W; x++) board[H - 1][x] = board[H - 3][x] = 1;
@@ -212,6 +259,8 @@ int main() {
     px = 0; py = H - 2;
     assert(lockPiece() == 0);
 
-    std::cout << "ALL_E7_S1_TESTS_PASSED (13/13)" << std::endl;
+    std::remove(tmpHighScore);
+
+    std::cout << "ALL_TETRIS_TESTS_PASSED (14/14)" << std::endl;
     return 0;
 }
