@@ -18,6 +18,7 @@ int shapes[7][4][4] = {
     {{0,0,1},{1,1,1}}
 };
 int cur[4][4], px, py, score = 0, level = 1, totalLines = 0, highScore = 0;
+bool gameOver = false;
 
 int loadHighScore(const char* path = HIGHSCORE_FILE) {
     ifstream fin(path);
@@ -88,6 +89,18 @@ bool spawn() {
     return fits(cur, px, py);
 }
 
+void resetGame() {
+    updateHighScore();
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+            board[y][x] = 0;
+    score = 0;
+    level = 1;
+    totalLines = 0;
+    gameOver = false;
+    if (!spawn()) gameOver = true;
+}
+
 void rotate() {
     int r[4][4];
     for (int i = 0; i < 4; i++)
@@ -129,7 +142,7 @@ void draw() {
         cout << "|";
         for (int x = 0; x < W; x++) {
             int i = y - py, j = x - px;
-            bool c = i >= 0 && i < 4 && j >= 0 && j < 4 && cur[i][j];
+            bool c = !gameOver && i >= 0 && i < 4 && j >= 0 && j < 4 && cur[i][j];
             cout << (board[y][x] || c ? "#" : " ");
         }
         cout << "|";
@@ -139,23 +152,28 @@ void draw() {
         else if (y == 4) cout << "  High Score: " << highScore;
         cout << "\n";
     }
-    cout << "+----------+\n" << flush;
+    cout << "+----------+\n";
+    if (gameOver)
+        cout << "Game Over! Score: " << score << " | High Score: " << highScore << " | Press R to restart, Q to quit\n";
+    cout << flush;
 }
 
 int main() {
     srand(getpid());
     highScore = loadHighScore();
     system("stty -icanon -echo min 0 time 0");
-    spawn();
+    resetGame();
     int tick = 0;
     char c;
     while (true) {
         while (read(0, &c, 1) == 1) {
-            if (c == 'q') {
+            if (c == 'q' || c == 'Q') {
                 updateHighScore();
                 system("stty sane");
                 return 0;
             }
+            if (c == 'r' || c == 'R') { resetGame(); tick = 0; continue; }
+            if (gameOver) continue;
             if (c == 'a' && fits(cur, px - 1, py)) px--;
             if (c == 'd' && fits(cur, px + 1, py)) px++;
             if (c == 's' && fits(cur, px, py + 1)) {
@@ -164,12 +182,12 @@ int main() {
             }
             if (c == 'w') rotate();
         }
-        if (++tick >= getDropTicks(level)) {
+        if (!gameOver && ++tick >= getDropTicks(level)) {
             tick = 0;
             if (fits(cur, px, py + 1)) py++;
             else {
                 lockPiece();
-                if (!spawn()) break;
+                if (!spawn()) gameOver = true;
             }
         }
         draw();
@@ -177,6 +195,5 @@ int main() {
     }
     updateHighScore();
     system("stty sane");
-    cout << "Game Over! Score: " << score << " | High Score: " << highScore << endl;
     return 0;
 }
