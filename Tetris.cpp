@@ -1,9 +1,12 @@
 #include <iostream>
+#include <fstream>
+#include <string>
 #include <cstdlib>
 #include <unistd.h>
 using namespace std;
 
 const int W = 10, H = 20;
+const char* HIGHSCORE_FILE = "highscore.txt";
 int board[H][W];
 int shapes[7][4][4] = {
     {{0,0,0,0},{1,1,1,1}},
@@ -14,8 +17,36 @@ int shapes[7][4][4] = {
     {{1,0,0},{1,1,1}},
     {{0,0,1},{1,1,1}}
 };
-int cur[4][4], px, py, score = 0, level = 1, totalLines = 0;
+int cur[4][4], px, py, score = 0, level = 1, totalLines = 0, highScore = 0;
 bool gameOver = false;
+
+int loadHighScore(const char* path = HIGHSCORE_FILE) {
+    ifstream fin(path);
+    if (!fin.is_open()) return 0;
+    string token;
+    if (!(fin >> token)) return 0;
+    try {
+        size_t idx = 0;
+        long long val = stoll(token, &idx);
+        if (idx != token.size() || val < 0) return 0;
+        if (val > 2147483647LL) return 2147483647;
+        return static_cast<int>(val);
+    } catch (...) {
+        return 0;
+    }
+}
+
+void saveHighScore(int value, const char* path = HIGHSCORE_FILE) {
+    ofstream fout(path);
+    if (fout.is_open()) fout << value << "\n";
+}
+
+void updateHighScore(const char* path = HIGHSCORE_FILE) {
+    if (score > highScore) {
+        highScore = score;
+        saveHighScore(highScore, path);
+    }
+}
 
 int calcLineScore(int linesCleared, int curLevel) {
     static const int table[5] = {0, 100, 300, 500, 800};
@@ -27,6 +58,7 @@ int calcLineScore(int linesCleared, int curLevel) {
 void addDropScore(int cells, bool isHardDrop) {
     if (cells <= 0) return;
     score += cells * (isHardDrop ? 2 : 1);
+    updateHighScore();
 }
 
 int calcLevel(int lines) {
@@ -58,6 +90,7 @@ bool spawn() {
 }
 
 void resetGame() {
+    updateHighScore();
     for (int y = 0; y < H; y++)
         for (int x = 0; x < W; x++)
             board[y][x] = 0;
@@ -99,6 +132,7 @@ void lockPiece() {
         score += calcLineScore(cleared, level);
         totalLines += cleared;
         level = calcLevel(totalLines);
+        updateHighScore();
     }
 }
 
@@ -115,23 +149,29 @@ void draw() {
         if (y == 1) cout << "  Score: " << score;
         else if (y == 2) cout << "  Level: " << level;
         else if (y == 3) cout << "  Lines: " << totalLines;
+        else if (y == 4) cout << "  High Score: " << highScore;
         cout << "\n";
     }
     cout << "+----------+\n";
     if (gameOver)
-        cout << "Game Over! Score: " << score << " | Press R to restart, Q to quit\n";
+        cout << "Game Over! Score: " << score << " | High Score: " << highScore << " | Press R to restart, Q to quit\n";
     cout << flush;
 }
 
 int main() {
     srand(getpid());
+    highScore = loadHighScore();
     system("stty -icanon -echo min 0 time 0");
     resetGame();
     int tick = 0;
     char c;
     while (true) {
         while (read(0, &c, 1) == 1) {
-            if (c == 'q' || c == 'Q') { system("stty sane"); return 0; }
+            if (c == 'q' || c == 'Q') {
+                updateHighScore();
+                system("stty sane");
+                return 0;
+            }
             if (c == 'r' || c == 'R') { resetGame(); tick = 0; continue; }
             if (gameOver) continue;
             if (c == 'a' && fits(cur, px - 1, py)) px--;
@@ -153,6 +193,7 @@ int main() {
         draw();
         usleep(50000);
     }
+    updateHighScore();
     system("stty sane");
     return 0;
 }
