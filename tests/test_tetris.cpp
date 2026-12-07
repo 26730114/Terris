@@ -48,7 +48,8 @@ int main() {
     resetGame();
     loadShape(0); // I-piece horizontal at row 1
     px = 0; py = 0;
-    for (int y = 0; y < 4; y++) board[y][2] = 1;
+    for (int y = 0; y < 4; y++)
+        for (int x = 0; x < 5; x++) board[y][x] = 1;
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             before[i][j] = cur[i][j];
@@ -133,6 +134,84 @@ int main() {
             assert(board[y][x] == 0);
     assert(fits(cur, px, py));
 
-    std::cout << "ALL_E7_S1_TESTS_PASSED (9/9)" << std::endl;
+    resetGame();
+    board[3][4] = 5;
+    assert(getCell(4, 3) == 5);
+    assert(getCell(0, 0) == 0);
+    assert(getCell(-1, 0) == -1);
+    assert(getCell(W, 0) == -1);
+    assert(getCell(0, H) == -1);
+    initBoard();
+    assert(getCell(4, 3) == 0);
+    int cellCount[7] = {0};
+    for (int k = 0; k < 7; k++) {
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                cellCount[k] += shapes[k][i][j];
+        assert(cellCount[k] == 4);
+        for (int m = 0; m < k; m++) assert(colors[k] != colors[m]);
+    }
+    curType = 2;
+    loadShape(2);
+    px = 0; py = 0;
+    lockPiece();
+    assert(getCell(1, 0) == 3);
+
+    resetGame();
+    initBoard();
+    loadShape(1);
+    px = 4; py = 4;
+    rotate();
+    assert(px == 4);
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            assert(cur[i][j] == shapes[1][i][j]);
+
+    initBoard();
+    loadShape(0);
+    px = 3; py = 5;
+    rotate();
+    for (int i = 0; i < 4; i++) assert(cur[i][2] == 1);
+    px = 7;
+    rotate();
+    assert(px == 6);
+    assert(fits(cur, px, py));
+    loadShape(0);
+    px = 3;
+    rotate();
+    px = -2;
+    rotate();
+    assert(px == 0);
+    assert(fits(cur, px, py));
+
+    initBoard();
+    loadShape(1);
+    px = 0; py = 0;
+    assert(dropDistance() == H - 2);
+    board[10][0] = 1;
+    assert(dropDistance() == 8);
+    py = 8;
+    assert(dropDistance() == 0);
+
+    resetGame();
+    initBoard();
+    for (int x = 0; x < W; x++) board[H - 1][x] = board[H - 3][x] = 1;
+    board[H - 2][0] = 1;
+    loadShape(1);
+    px = 4; py = 0;
+    assert(lockPiece() == 2);
+    assert(totalLines == 2);
+    assert(board[H - 1][0] == 1);
+    assert(board[H - 1][1] == 0);
+    assert(board[H - 2][0] == 0);
+    assert(board[2][4] != 0 && board[3][5] != 0);
+    assert(board[0][4] == 0 && board[1][4] == 0);
+
+    initBoard();
+    loadShape(1);
+    px = 0; py = H - 2;
+    assert(lockPiece() == 0);
+
+    std::cout << "ALL_E7_S1_TESTS_PASSED (13/13)" << std::endl;
     return 0;
 }
