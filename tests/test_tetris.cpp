@@ -1,0 +1,138 @@
+#include <cassert>
+#include <iostream>
+
+#define main tetris_main
+#include "../Tetris.cpp"
+#undef main
+
+static void clearBoard() {
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+            board[y][x] = 0;
+}
+
+static void loadShape(int idx) {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            cur[i][j] = shapes[idx][i][j];
+}
+
+int main() {
+    // TC-01: Boundary and collision checks in fits()
+    resetGame();
+    loadShape(1); // O-piece (2x2 at top-left of 4x4)
+    assert(fits(cur, 0, 0));
+    assert(!fits(cur, -1, 0));
+    assert(!fits(cur, W - 1, 0));
+    assert(!fits(cur, 0, H - 1));
+    board[5][5] = 1;
+    assert(!fits(cur, 4, 4));
+    assert(fits(cur, 0, 4));
+
+    // TC-02: Rotation succeeds when clear and is blocked near wall
+    resetGame();
+    loadShape(2); // T-piece
+    px = 4; py = 4;
+    int before[4][4];
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            before[i][j] = cur[i][j];
+    rotate();
+    bool changed = false;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (before[i][j] != cur[i][j]) changed = true;
+    assert(changed);
+
+    // Block rotation with wall/occupied cell
+    resetGame();
+    loadShape(0); // I-piece horizontal at row 1
+    px = 0; py = 0;
+    for (int y = 0; y < 4; y++) board[y][2] = 1;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            before[i][j] = cur[i][j];
+    rotate();
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            assert(before[i][j] == cur[i][j]);
+
+    // TC-03: Single line clear and row shift
+    resetGame();
+    clearBoard();
+    for (int x = 0; x < W; x++) board[H - 1][x] = 1;
+    board[H - 2][0] = 1; // partial row above
+    loadShape(1);        // O-piece placed at top so it doesn't touch bottom
+    px = 4; py = 0;
+    lockPiece();
+    assert(totalLines == 1);
+    assert(score == 100);
+    assert(board[H - 1][0] == 1);
+    assert(board[H - 1][1] == 0);
+
+    // TC-04: 4-line clear (Tetris)
+    resetGame();
+    clearBoard();
+    for (int y = H - 4; y < H; y++)
+        for (int x = 0; x < W; x++)
+            board[y][x] = 1;
+    loadShape(1);
+    px = 0; py = 0;
+    lockPiece();
+    assert(totalLines == 4);
+    assert(score == 800);
+
+    // TC-05: Line clear scoring table
+    assert(calcLineScore(-1, 1) == 0);
+    assert(calcLineScore(0, 2) == 0);
+    assert(calcLineScore(1, 2) == 200);
+    assert(calcLineScore(2, 2) == 600);
+    assert(calcLineScore(3, 2) == 1000);
+    assert(calcLineScore(4, 2) == 1600);
+    assert(calcLineScore(5, 2) == 1600);
+
+    // TC-06: Drop scoring
+    score = 0;
+    addDropScore(0, false);
+    addDropScore(-2, true);
+    assert(score == 0);
+    addDropScore(3, false);
+    assert(score == 3);
+    addDropScore(5, true);
+    assert(score == 13);
+
+    // TC-07: Level progression and drop tick speed scaling
+    assert(calcLevel(0) == 1);
+    assert(calcLevel(9) == 1);
+    assert(calcLevel(10) == 2);
+    assert(calcLevel(25) == 3);
+    assert(getDropTicks(1) == 10);
+    assert(getDropTicks(5) == 6);
+    assert(getDropTicks(9) == 2);
+    assert(getDropTicks(15) == 2);
+
+    // TC-08: Game over detection when spawn area is blocked
+    resetGame();
+    for (int y = 0; y < 2; y++)
+        for (int x = 0; x < W; x++)
+            board[y][x] = 1;
+    assert(!spawn());
+
+    // TC-09: Full state reset via resetGame()
+    score = 999;
+    level = 4;
+    totalLines = 35;
+    gameOver = true;
+    resetGame();
+    assert(!gameOver);
+    assert(score == 0);
+    assert(level == 1);
+    assert(totalLines == 0);
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+            assert(board[y][x] == 0);
+    assert(fits(cur, px, py));
+
+    std::cout << "ALL_E7_S1_TESTS_PASSED (9/9)" << std::endl;
+    return 0;
+}
