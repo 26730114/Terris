@@ -193,6 +193,25 @@ int main() {
     py = 8;
     assert(dropDistance() == 0);
 
-    std::cout << "ALL_E7_S1_TESTS_PASSED (12/12)" << std::endl;
+    resetGame();
+    initBoard();
+    for (int x = 0; x < W; x++) board[H - 1][x] = board[H - 3][x] = 1;
+    board[H - 2][0] = 1;
+    loadShape(1);
+    px = 4; py = 0;
+    assert(lockPiece() == 2);
+    assert(totalLines == 2);
+    assert(board[H - 1][0] == 1);
+    assert(board[H - 1][1] == 0);
+    assert(board[H - 2][0] == 0);
+    assert(board[2][4] != 0 && board[3][5] != 0);
+    assert(board[0][4] == 0 && board[1][4] == 0);
+
+    initBoard();
+    loadShape(1);
+    px = 0; py = H - 2;
+    assert(lockPiece() == 0);
+
+    std::cout << "ALL_E7_S1_TESTS_PASSED (13/13)" << std::endl;
     return 0;
 }

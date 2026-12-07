@@ -26,6 +26,7 @@ g++ -Wall -Wextra -std=c++17 tests/test_tetris.cpp -o /tmp/test_tetris && /tmp/t
 | TC-12 | Bảng và 7 khối (`initBoard`, `getCell`, `colors`) | Đặt 1 ô rồi đọc lại; đọc ô ngoài bảng; gọi `initBoard()`; đếm ô và so màu của 7 khối; khóa khối T | Đọc đúng giá trị ô, ngoài bảng trả `-1`, bảng trống sau `initBoard()`; mỗi khối 4 ô, 7 màu khác nhau; ô đã khóa lưu `curType + 1` | Khớp mong đợi (`test_tetris.cpp`) | Đạt |
 | TC-13 | Dịch tường và khối O (`rotate`) | Xoay khối O; xoay khối I đứng sát tường phải và sát tường trái | Khối O giữ nguyên hình và vị trí; khối I dịch vào trong bảng rồi xoay, không lọt ra ngoài | Khớp mong đợi (`test_tetris.cpp`) | Đạt |
 | TC-14 | Khoảng thả (`dropDistance`) | Khối O ở đỉnh bảng trống; có vật cản ở hàng 10; khối đang nằm trên vật cản | Trả `H-2`, `8`, `0` | Khớp mong đợi (`test_tetris.cpp`) | Đạt |
+| TC-15 | Số hàng xóa (`lockPiece`) | Lấp đầy hàng `H-1` và `H-3` (không liên tiếp), hàng `H-2` có 1 ô, khóa khối O ở đỉnh; khóa khối O ở đáy bảng trống | Trả `2`, hai hàng đầy bị xóa, các hàng trên dồn xuống đúng 2 hàng; trường hợp không có hàng đầy trả `0` | Khớp mong đợi (`test_tetris.cpp`) | Đạt |
 
 ## 3. Lỗi & khoảng trống ghi nhận
 

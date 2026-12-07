@@ -136,7 +136,7 @@ int dropDistance() {
     return d;
 }
 
-void lockPiece() {
+int lockPiece() {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             if (cur[i][j]) board[py + i][px + j] = curType + 1;
@@ -158,6 +158,7 @@ void lockPiece() {
         level = calcLevel(totalLines);
         updateHighScore();
     }
+    return cleared;
 }
 
 void draw() {
