@@ -133,6 +133,29 @@ int main() {
             assert(board[y][x] == 0);
     assert(fits(cur, px, py));
 
-    std::cout << "ALL_E7_S1_TESTS_PASSED (9/9)" << std::endl;
+    resetGame();
+    board[3][4] = 5;
+    assert(getCell(4, 3) == 5);
+    assert(getCell(0, 0) == 0);
+    assert(getCell(-1, 0) == -1);
+    assert(getCell(W, 0) == -1);
+    assert(getCell(0, H) == -1);
+    initBoard();
+    assert(getCell(4, 3) == 0);
+    int cellCount[7] = {0};
+    for (int k = 0; k < 7; k++) {
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                cellCount[k] += shapes[k][i][j];
+        assert(cellCount[k] == 4);
+        for (int m = 0; m < k; m++) assert(colors[k] != colors[m]);
+    }
+    curType = 2;
+    loadShape(2);
+    px = 0; py = 0;
+    lockPiece();
+    assert(getCell(1, 0) == 3);
+
+    std::cout << "ALL_E7_S1_TESTS_PASSED (10/10)" << std::endl;
     return 0;
 }
