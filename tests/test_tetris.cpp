@@ -42,7 +42,7 @@ int main() {
     assert(!fits(cur, 4, 4));
     assert(fits(cur, 0, 4));
 
-    // TC-02: Rotation succeeds when clear and is blocked near wall/obstacle
+    // TC-02: Rotation succeeds when clear and is blocked when all kicks collide
     resetGame();
     loadShape(2); // T-piece
     px = 4; py = 4;
@@ -57,11 +57,12 @@ int main() {
             if (before[i][j] != cur[i][j]) changed = true;
     assert(changed);
 
-    // Block rotation with occupied column
+    // Block rotation across all wall-kick offsets
     resetGame();
     loadShape(0); // I-piece horizontal at row 1
     px = 0; py = 0;
-    for (int y = 0; y < 4; y++) board[y][2] = 1;
+    for (int y = 0; y < 4; y++)
+        for (int x = 0; x < 5; x++) board[y][x] = 1;
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             before[i][j] = cur[i][j];
@@ -70,7 +71,7 @@ int main() {
         for (int j = 0; j < 4; j++)
             assert(before[i][j] == cur[i][j]);
 
-    // TC-03: Single line clear and non-consecutive 2-line clear with row shift
+    // TC-03: Single line clear and row shift
     resetGame();
     clearBoard();
     for (int x = 0; x < W; x++) board[H - 1][x] = 1;
@@ -82,23 +83,6 @@ int main() {
     assert(score == 100);
     assert(board[H - 1][0] == 1);
     assert(board[H - 1][1] == 0);
-
-    // Non-consecutive 2-line clear (rows H-1 and H-3 full, H-2 and H-4 partial)
-    resetGame();
-    clearBoard();
-    for (int x = 0; x < W; x++) {
-        board[H - 1][x] = 1;
-        board[H - 3][x] = 1;
-    }
-    board[H - 2][2] = 1;
-    board[H - 4][5] = 1;
-    loadShape(1);
-    px = 0; py = 0;
-    lockPiece();
-    assert(totalLines == 2);
-    assert(score == 300);
-    assert(board[H - 1][2] == 1);
-    assert(board[H - 2][5] == 1);
 
     // TC-04: 4-line clear (Tetris)
     resetGame();
@@ -193,8 +177,90 @@ int main() {
     writeTextFile(tmpHighScore, "999999999999\n");
     assert(loadHighScore(tmpHighScore) == 2147483647); // clamp to INT_MAX
 
+    // TC-12: Board helpers and 7 tetromino definitions + colors
+    resetGame();
+    board[3][4] = 5;
+    assert(getCell(4, 3) == 5);
+    assert(getCell(0, 0) == 0);
+    assert(getCell(-1, 0) == -1);
+    assert(getCell(W, 0) == -1);
+    assert(getCell(0, H) == -1);
+    initBoard();
+    assert(getCell(4, 3) == 0);
+    int cellCount[7] = {0};
+    for (int k = 0; k < 7; k++) {
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                cellCount[k] += shapes[k][i][j];
+        assert(cellCount[k] == 4);
+        for (int m = 0; m < k; m++) assert(colors[k] != colors[m]);
+    }
+    curType = 2;
+    loadShape(2);
+    px = 0; py = 0;
+    lockPiece();
+    assert(getCell(1, 0) == 3);
+
+    // TC-13: Wall kick and O-piece rotation invariance
+    resetGame();
+    initBoard();
+    loadShape(1);
+    px = 4; py = 4;
+    rotate();
+    assert(px == 4);
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            assert(cur[i][j] == shapes[1][i][j]);
+
+    initBoard();
+    loadShape(0);
+    px = 3; py = 5;
+    rotate();
+    for (int i = 0; i < 4; i++) assert(cur[i][2] == 1);
+    px = 7;
+    rotate();
+    assert(px == 6);
+    assert(fits(cur, px, py));
+    loadShape(0);
+    px = 3;
+    rotate();
+    px = -2;
+    rotate();
+    assert(px == 0);
+    assert(fits(cur, px, py));
+
+    // TC-14: Drop distance calculation
+    initBoard();
+    loadShape(1);
+    px = 0; py = 0;
+    assert(dropDistance() == H - 2);
+    board[10][0] = 1;
+    assert(dropDistance() == 8);
+    py = 8;
+    assert(dropDistance() == 0);
+
+    // TC-15: Cleared row return count and non-consecutive row clearing
+    resetGame();
+    initBoard();
+    for (int x = 0; x < W; x++) board[H - 1][x] = board[H - 3][x] = 1;
+    board[H - 2][0] = 1;
+    loadShape(1);
+    px = 4; py = 0;
+    assert(lockPiece() == 2);
+    assert(totalLines == 2);
+    assert(board[H - 1][0] == 1);
+    assert(board[H - 1][1] == 0);
+    assert(board[H - 2][0] == 0);
+    assert(board[2][4] != 0 && board[3][5] != 0);
+    assert(board[0][4] == 0 && board[1][4] == 0);
+
+    initBoard();
+    loadShape(1);
+    px = 0; py = H - 2;
+    assert(lockPiece() == 0);
+
     std::remove(tmpHighScore);
 
-    std::cout << "ALL_TETRIS_TESTS_PASSED (10/10)" << std::endl;
+    std::cout << "ALL_TETRIS_TESTS_PASSED (14/14)" << std::endl;
     return 0;
 }

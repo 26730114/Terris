@@ -17,7 +17,8 @@ int shapes[7][4][4] = {
     {{1,0,0},{1,1,1}},
     {{0,0,1},{1,1,1}}
 };
-int cur[4][4], px, py, score = 0, level = 1, totalLines = 0, highScore = 0;
+int colors[7] = {36, 33, 35, 32, 31, 34, 37};
+int cur[4][4], curType, px, py, score = 0, level = 1, totalLines = 0, highScore = 0;
 bool gameOver = false;
 
 int loadHighScore(const char* path = HIGHSCORE_FILE) {
@@ -70,30 +71,36 @@ int getDropTicks(int curLevel) {
     return ticks < 2 ? 2 : ticks;
 }
 
+void initBoard() {
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+            board[y][x] = 0;
+}
+
+int getCell(int x, int y) {
+    if (x < 0 || x >= W || y < 0 || y >= H) return -1;
+    return board[y][x];
+}
+
 bool fits(int s[4][4], int x, int y) {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (s[i][j]) {
-                if (x + j < 0 || x + j >= W || y + i >= H) return false;
-                if (board[y + i][x + j]) return false;
-            }
+            if (s[i][j] && getCell(x + j, y + i)) return false;
     return true;
 }
 
 bool spawn() {
-    int k = rand() % 7;
+    curType = rand() % 7;
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            cur[i][j] = shapes[k][i][j];
+            cur[i][j] = shapes[curType][i][j];
     px = 3; py = 0;
     return fits(cur, px, py);
 }
 
 void resetGame() {
     updateHighScore();
-    for (int y = 0; y < H; y++)
-        for (int x = 0; x < W; x++)
-            board[y][x] = 0;
+    initBoard();
     score = 0;
     level = 1;
     totalLines = 0;
@@ -102,20 +109,37 @@ void resetGame() {
 }
 
 void rotate() {
-    int r[4][4];
+    int n = 0, r[4][4] = {};
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            r[j][3 - i] = cur[i][j];
-    if (fits(r, px, py))
-        for (int i = 0; i < 4; i++)
-            for (int j = 0; j < 4; j++)
-                cur[i][j] = r[i][j];
+            if (cur[i][j]) {
+                if (i >= n) n = i + 1;
+                if (j >= n) n = j + 1;
+            }
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            r[j][n - 1 - i] = cur[i][j];
+    int kicks[5] = {0, -1, 1, -2, 2};
+    for (int k : kicks)
+        if (fits(r, px + k, py)) {
+            px += k;
+            for (int i = 0; i < 4; i++)
+                for (int j = 0; j < 4; j++)
+                    cur[i][j] = r[i][j];
+            return;
+        }
 }
 
-void lockPiece() {
+int dropDistance() {
+    int d = 0;
+    while (fits(cur, px, py + d + 1)) d++;
+    return d;
+}
+
+int lockPiece() {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (cur[i][j]) board[py + i][px + j] = 1;
+            if (cur[i][j]) board[py + i][px + j] = curType + 1;
     int cleared = 0;
     for (int y = H - 1; y >= 0; y--) {
         bool full = true;
@@ -134,6 +158,7 @@ void lockPiece() {
         level = calcLevel(totalLines);
         updateHighScore();
     }
+    return cleared;
 }
 
 void draw() {
