@@ -48,7 +48,8 @@ int main() {
     resetGame();
     loadShape(0); // I-piece horizontal at row 1
     px = 0; py = 0;
-    for (int y = 0; y < 4; y++) board[y][2] = 1;
+    for (int y = 0; y < 4; y++)
+        for (int x = 0; x < 5; x++) board[y][x] = 1;
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             before[i][j] = cur[i][j];
@@ -156,6 +157,42 @@ int main() {
     lockPiece();
     assert(getCell(1, 0) == 3);
 
-    std::cout << "ALL_E7_S1_TESTS_PASSED (10/10)" << std::endl;
+    resetGame();
+    initBoard();
+    loadShape(1);
+    px = 4; py = 4;
+    rotate();
+    assert(px == 4);
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            assert(cur[i][j] == shapes[1][i][j]);
+
+    initBoard();
+    loadShape(0);
+    px = 3; py = 5;
+    rotate();
+    for (int i = 0; i < 4; i++) assert(cur[i][2] == 1);
+    px = 7;
+    rotate();
+    assert(px == 6);
+    assert(fits(cur, px, py));
+    loadShape(0);
+    px = 3;
+    rotate();
+    px = -2;
+    rotate();
+    assert(px == 0);
+    assert(fits(cur, px, py));
+
+    initBoard();
+    loadShape(1);
+    px = 0; py = 0;
+    assert(dropDistance() == H - 2);
+    board[10][0] = 1;
+    assert(dropDistance() == 8);
+    py = 8;
+    assert(dropDistance() == 0);
+
+    std::cout << "ALL_E7_S1_TESTS_PASSED (12/12)" << std::endl;
     return 0;
 }

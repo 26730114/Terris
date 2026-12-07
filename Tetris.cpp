@@ -109,14 +109,31 @@ void resetGame() {
 }
 
 void rotate() {
-    int r[4][4];
+    int n = 0, r[4][4] = {};
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            r[j][3 - i] = cur[i][j];
-    if (fits(r, px, py))
-        for (int i = 0; i < 4; i++)
-            for (int j = 0; j < 4; j++)
-                cur[i][j] = r[i][j];
+            if (cur[i][j]) {
+                if (i >= n) n = i + 1;
+                if (j >= n) n = j + 1;
+            }
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            r[j][n - 1 - i] = cur[i][j];
+    int kicks[5] = {0, -1, 1, -2, 2};
+    for (int k : kicks)
+        if (fits(r, px + k, py)) {
+            px += k;
+            for (int i = 0; i < 4; i++)
+                for (int j = 0; j < 4; j++)
+                    cur[i][j] = r[i][j];
+            return;
+        }
+}
+
+int dropDistance() {
+    int d = 0;
+    while (fits(cur, px, py + d + 1)) d++;
+    return d;
 }
 
 void lockPiece() {
