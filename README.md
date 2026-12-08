@@ -12,15 +12,6 @@ Run the tests with `make test`. Remove build output with `make clean`.
 
 Run in Terminal, not in the Xcode console.
 
-## Keys
-
-| Key | Action |
-|-----|--------|
-| `a` / `d` | Move left / right |
-| `w` | Rotate |
-| `s` | Move down |
-| `q` | Quit |
-
 ## Code layout
 
 | File | What it holds |
@@ -30,3 +21,12 @@ Run in Terminal, not in the Xcode console.
 | `src/input.h`, `src/input.cpp` | Terminal setup and non-blocking key reads |
 | `src/render.h`, `src/render.cpp` | Drawing the board and side panel |
 | `src/main.cpp` | Game loop and key handling |
+
+## Keys
+
+| Key | Action |
+|-----|--------|
+| `a` / `d` | Move left / right |
+| `w` | Rotate |
+| `s` | Move down |
+| `q` | Quit |
