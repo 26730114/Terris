@@ -1,0 +1,56 @@
+% Mục 3.4 và 3.5 báo cáo giai đoạn 1 [E1-S5] — Dùng để thay trực tiếp bản nháp trên Overleaf
+% Phụ trách: Nguyễn Quang Nhân (26730120)
+% Yêu cầu gói trong file chính: \usepackage{booktabs, array}
+% Khóa trích dẫn: đổi tetris-guideline và tetris-scoring theo khóa của tài liệu [1], [2] đang có trên Overleaf.
+% Thêm ba tài liệu mới vào danh mục tham khảo:
+%   \bibitem{tetris-marathon} TetrisWiki, ``Marathon''. \url{https://tetris.wiki/Marathon}, truy cập ngày 08/12/2026.
+%   \bibitem{tetris-sprint} TetrisWiki, ``40 lines''. \url{https://tetris.wiki/Sprint}, truy cập ngày 08/12/2026.
+%   \bibitem{tetris-ultra} TetrisWiki, ``Ultra''. \url{https://tetris.wiki/Ultra}, truy cập ngày 08/12/2026.
+
+\section{Các chức năng chính}
+
+Các phiên bản Tetris theo Guideline thường có những chức năng sau:
+
+\begin{itemize}
+    \item \textbf{Xem khối tiếp theo (Next):} hiển thị một hoặc nhiều khối sắp rơi, một số bản cho xem tới sáu khối~\cite{tetris-guideline}.
+    \item \textbf{Giữ khối (Hold):} cất khối hiện tại để dùng sau hoặc đổi lấy khối đang giữ; sau mỗi lần dùng phải chờ khối khóa xuống mới được dùng tiếp~\cite{tetris-guideline}.
+    \item \textbf{Bóng khối (Ghost piece):} hiển thị trước vị trí khối sẽ dừng lại~\cite{tetris-guideline}.
+    \item \textbf{Rơi chậm và thả nhanh:} rơi chậm (soft drop) đưa khối xuống nhanh hơn nhưng chưa khóa; thả nhanh (hard drop) đưa khối xuống đáy và khóa ngay~\cite{tetris-guideline}. Cả hai đều được cộng điểm theo số ô rơi~\cite{tetris-scoring}.
+    \item \textbf{Điểm, level và số hàng:} xóa càng nhiều hàng cùng lúc thì điểm càng cao, nhân theo level~\cite{tetris-scoring}. Nhiều bản tăng một level sau mỗi 10 hàng; level càng cao, khối rơi càng nhanh~\cite{tetris-marathon}.
+    \item \textbf{Chế độ chơi:} Marathon (chơi đến một level định sẵn, thường là 15, hoặc chơi không giới hạn)~\cite{tetris-marathon}; Sprint (xóa 40 hàng nhanh nhất)~\cite{tetris-sprint}; Ultra (ghi nhiều điểm nhất trong thời gian giới hạn, thường 2 hoặc 3 phút)~\cite{tetris-ultra}.
+\end{itemize}
+
+Ngoài các chức năng trên, nhóm xem tạm dừng, chơi lại và lưu điểm cao là những tiện ích cần có để người chơi chủ động trong ván và có mục tiêu phá kỷ lục.
+
+\section{Chức năng dự kiến cho game của nhóm}
+
+Từ khảo sát trên, nhóm dự kiến phát triển game Tetris chạy trong terminal. Code khởi tạo đã có bảng $10\times 20$, bảy khối, di chuyển trái/phải, xoay, rơi chậm, xóa hàng, cộng cố định 100 điểm mỗi hàng và kết thúc ván khi khối mới không còn chỗ. Bảng~\ref{tab:planned-features} liệt kê phần nhóm sẽ phát triển thêm theo ba mức ưu tiên, kèm thẻ Trello để theo dõi.
+
+\begin{table}[htbp]
+\centering
+\caption{Chức năng dự kiến theo mức ưu tiên}
+\label{tab:planned-features}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\toprule
+\textbf{Mức} & \textbf{Chức năng} & \textbf{Kết quả người chơi thấy} & \textbf{Thẻ Trello} \\
+\midrule
+Bắt buộc & Xem khối tiếp theo & Khung bên hiện khối sẽ rơi kế tiếp. & E4-S3 \\
+ & Thả nhanh & Một phím đưa khối xuống đáy và khóa ngay. & E4-S4 \\
+ & Tính điểm theo số hàng & 100/300/500/800 điểm cho 1/2/3/4 hàng, nhân theo level; cộng điểm rơi chậm và thả nhanh. & E5-S1 \\
+ & Level tăng tốc độ & Lên một level sau mỗi 10 hàng, khối rơi nhanh hơn. & E5-S2 \\
+ & Tạm dừng và chơi lại & Dừng rồi tiếp tục đúng trạng thái; ván mới không còn dữ liệu ván cũ. & E5-S3, E6-S2, E6-S3 \\
+\midrule
+Nên có & Bóng khối & Thấy trước vị trí khối sẽ dừng. & E4-S4 \\
+ & Giữ khối & Cất hoặc đổi khối, tối đa một lần mỗi lượt rơi. & E4-S3 \\
+ & Túi 7 khối & Mỗi túi phát đủ bảy khối, không phải chờ một khối quá lâu. & E3-S4 \\
+ & Lưu điểm cao vào tệp & Điểm cao vẫn còn sau khi tắt game. & E5-S4 \\
+ & Màu cho từng khối & Bảy khối có màu phân biệt trong terminal. & E3-S1, E4-S2 \\
+\midrule
+Mở rộng & Menu bắt đầu và hướng dẫn trong game & Xem cách chơi và phím điều khiển trước khi vào ván. & E6-S1 \\
+ & Chế độ Sprint 40 hàng & Đo thời gian xóa đủ 40 hàng. & Chưa lập thẻ \\
+ & Âm thanh & Có tiếng báo khi xóa hàng và khi thua. & Chưa lập thẻ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nhóm hoàn thành mức \emph{Bắt buộc} trước để có một ván chơi trọn vẹn, sau đó đến mức \emph{Nên có}. Các chức năng \emph{Mở rộng} chỉ làm khi còn thời gian và không ảnh hưởng đến kiểm thử.
