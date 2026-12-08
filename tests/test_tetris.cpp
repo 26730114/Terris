@@ -3,9 +3,8 @@
 #include <fstream>
 #include <iostream>
 
-#define main tetris_main
-#include "../Tetris.cpp"
-#undef main
+#include "../src/board.h"
+#include "../src/game.h"
 
 static void clearBoard() {
     for (int y = 0; y < H; y++)

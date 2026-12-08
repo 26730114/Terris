@@ -1,0 +1,86 @@
+#include "board.h"
+#include <cstdlib>
+
+int board[H][W];
+int shapes[7][4][4] = {
+    {{0,0,0,0},{1,1,1,1}},
+    {{1,1},{1,1}},
+    {{0,1,0},{1,1,1}},
+    {{0,1,1},{1,1,0}},
+    {{1,1,0},{0,1,1}},
+    {{1,0,0},{1,1,1}},
+    {{0,0,1},{1,1,1}}
+};
+int colors[7] = {36, 33, 35, 32, 31, 34, 37};
+int cur[4][4], curType, px, py;
+
+void initBoard() {
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+            board[y][x] = 0;
+}
+
+int getCell(int x, int y) {
+    if (x < 0 || x >= W || y < 0 || y >= H) return -1;
+    return board[y][x];
+}
+
+bool fits(int s[4][4], int x, int y) {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (s[i][j] && getCell(x + j, y + i)) return false;
+    return true;
+}
+
+bool spawn() {
+    curType = rand() % 7;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            cur[i][j] = shapes[curType][i][j];
+    px = 3; py = 0;
+    return fits(cur, px, py);
+}
+
+void rotate() {
+    int n = 0, r[4][4] = {};
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (cur[i][j]) {
+                if (i >= n) n = i + 1;
+                if (j >= n) n = j + 1;
+            }
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            r[j][n - 1 - i] = cur[i][j];
+    int kicks[5] = {0, -1, 1, -2, 2};
+    for (int k : kicks)
+        if (fits(r, px + k, py)) {
+            px += k;
+            for (int i = 0; i < 4; i++)
+                for (int j = 0; j < 4; j++)
+                    cur[i][j] = r[i][j];
+            return;
+        }
+}
+
+int dropDistance() {
+    int d = 0;
+    while (fits(cur, px, py + d + 1)) d++;
+    return d;
+}
+
+int clearRows() {
+    int cleared = 0;
+    for (int y = H - 1; y >= 0; y--) {
+        bool full = true;
+        for (int x = 0; x < W; x++) if (!board[y][x]) full = false;
+        if (full) {
+            for (int k = y; k > 0; k--)
+                for (int x = 0; x < W; x++) board[k][x] = board[k - 1][x];
+            for (int x = 0; x < W; x++) board[0][x] = 0;
+            cleared++;
+            y++;
+        }
+    }
+    return cleared;
+}
