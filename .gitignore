@@ -1,2 +1,7 @@
 *.zip
 *.mp4
+/tetris
+/board
+/tests/test_tetris
+*.o
+highscore.txt
