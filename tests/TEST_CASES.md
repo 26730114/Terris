@@ -1,11 +1,11 @@
 # Bảng ca kiểm thử — Terris [E7-S1, E8-S3]
 
-Tài liệu ca kiểm thử cho các chức năng của dự án `Terris` (`Tetris.cpp` trên nhánh `main`, cập nhật `07/12/2026` sau khi gộp PR `#1`–`#6`), đối chiếu trực tiếp với các thẻ Story trên bảng Trello nhóm.
+Tài liệu ca kiểm thử cho các chức năng của dự án `Terris` (mã nguồn trong `src/` trên nhánh `main`, cập nhật `07/12/2026` sau khi gộp PR `#1`–`#6`), đối chiếu trực tiếp với các thẻ Story trên bảng Trello nhóm.
 
 ## 1. Cách chạy bộ kiểm thử tự động
 
 ```bash
-g++ -Wall -Wextra -std=c++17 tests/test_tetris.cpp -o /tmp/test_tetris && /tmp/test_tetris
+make test
 ```
 
 Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (14/14)` và không sinh tệp `highscore.txt` dư trong thư mục làm việc.
