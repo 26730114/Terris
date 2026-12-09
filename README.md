@@ -29,6 +29,7 @@ Run in Terminal, not in the Xcode console.
 | `a` / `d` | Move left / right |
 | `w` | Rotate |
 | `s` | Move down |
+| `r` | Restart the game |
 | `q` | Quit |
 
 ## Workflow
