@@ -258,8 +258,37 @@ int main() {
     px = 0; py = H - 2;
     assert(lockPiece() == 0);
 
+    resetBag();
+    for (int round = 0; round < 3; round++) {
+        int seen[7] = {0};
+        for (int k = 0; k < 7; k++) {
+            initBoard();
+            int expected = peekNext();
+            assert(expected >= 0 && expected < 7);
+            assert(peekNext() == expected);
+            assert(spawn());
+            assert(curType == expected);
+            for (int i = 0; i < 4; i++)
+                for (int j = 0; j < 4; j++)
+                    assert(cur[i][j] == shapes[expected][i][j]);
+            seen[curType]++;
+        }
+        for (int t = 0; t < 7; t++) assert(seen[t] == 1);
+    }
+    spawn();
+    spawn();
+    resetGame();
+    int afterReset[7] = {0};
+    afterReset[curType]++;
+    for (int k = 0; k < 6; k++) {
+        initBoard();
+        spawn();
+        afterReset[curType]++;
+    }
+    for (int t = 0; t < 7; t++) assert(afterReset[t] == 1);
+
     std::remove(tmpHighScore);
 
-    std::cout << "ALL_TETRIS_TESTS_PASSED (14/14)" << std::endl;
+    std::cout << "ALL_TETRIS_TESTS_PASSED (15/15)" << std::endl;
     return 0;
 }
