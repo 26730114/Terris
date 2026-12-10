@@ -61,6 +61,7 @@ int getDropTicks(int curLevel) {
 void resetGame() {
     updateHighScore();
     initBoard();
+    resetBag();
     score = 0;
     level = 1;
     totalLines = 0;
