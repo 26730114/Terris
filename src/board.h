@@ -11,6 +11,8 @@ void initBoard();
 int getCell(int x, int y);
 bool fits(int s[4][4], int x, int y);
 bool spawn();
+int peekNext();
+void resetBag();
 void rotate();
 int dropDistance();
 int clearRows();

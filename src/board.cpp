@@ -32,8 +32,33 @@ bool fits(int s[4][4], int x, int y) {
     return true;
 }
 
+int bag[7], bagPos = 7, nextType = -1;
+
+int drawFromBag() {
+    if (bagPos == 7) {
+        for (int i = 0; i < 7; i++) bag[i] = i;
+        for (int i = 6; i > 0; i--) {
+            int j = rand() % (i + 1);
+            int t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+        }
+        bagPos = 0;
+    }
+    return bag[bagPos++];
+}
+
+int peekNext() {
+    if (nextType < 0) nextType = drawFromBag();
+    return nextType;
+}
+
+void resetBag() {
+    bagPos = 7;
+    nextType = -1;
+}
+
 bool spawn() {
-    curType = rand() % 7;
+    curType = peekNext();
+    nextType = drawFromBag();
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             cur[i][j] = shapes[curType][i][j];
