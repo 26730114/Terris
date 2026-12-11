@@ -11,7 +11,7 @@ int shapes[7][4][4] = {
     {{1,0,0},{1,1,1}},
     {{0,0,1},{1,1,1}}
 };
-int colors[7] = {36, 33, 35, 32, 31, 34, 37};
+int colors[7] = {51, 220, 135, 46, 196, 33, 208};
 int cur[4][4], curType, px, py;
 int holdType = -1;
 bool holdUsed = false;
