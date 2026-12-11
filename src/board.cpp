@@ -13,6 +13,8 @@ int shapes[7][4][4] = {
 };
 int colors[7] = {36, 33, 35, 32, 31, 34, 37};
 int cur[4][4], curType, px, py;
+int holdType = -1;
+bool holdUsed = false;
 
 void initBoard() {
     for (int y = 0; y < H; y++)
@@ -56,14 +58,35 @@ void resetBag() {
     nextType = -1;
 }
 
-bool spawn() {
-    curType = peekNext();
-    nextType = drawFromBag();
+void loadPiece(int type) {
+    curType = type;
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            cur[i][j] = shapes[curType][i][j];
+            cur[i][j] = shapes[type][i][j];
     px = 3; py = 0;
+}
+
+bool spawn() {
+    int type = peekNext();
+    nextType = drawFromBag();
+    loadPiece(type);
+    holdUsed = false;
     return fits(cur, px, py);
+}
+
+bool hold() {
+    if (holdUsed) return true;
+    int type = curType;
+    if (holdType < 0) {
+        holdType = type;
+        if (!spawn()) return false;
+    } else {
+        loadPiece(holdType);
+        holdType = type;
+        if (!fits(cur, px, py)) return false;
+    }
+    holdUsed = true;
+    return true;
 }
 
 void rotate() {
