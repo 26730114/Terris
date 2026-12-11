@@ -24,7 +24,7 @@ Từ khảo sát trên, nhóm dự kiến phát triển game Tetris chạy trong
 | Bắt buộc | Xem khối tiếp theo | Khung bên hiện khối sẽ rơi kế tiếp. | E4-S3 |
 | Bắt buộc | Thả nhanh | Một phím đưa khối xuống đáy và khóa ngay. | E4-S4 |
 | Bắt buộc | Tính điểm theo số hàng | 100/300/500/800 điểm cho 1/2/3/4 hàng, nhân theo level; cộng điểm rơi chậm và thả nhanh. | E5-S1 |
-| Bắt buộc | Level tăng tốc độ | Lên một level sau mỗi 10 hàng, khối rơi nhanh hơn. | E5-S2 |
+| Bắt buộc | Level tăng tốc độ | Lên một level sau mỗi hàng xóa, khối rơi nhanh hơn. | E5-S2 |
 | Bắt buộc | Tạm dừng và chơi lại | Dừng rồi tiếp tục đúng trạng thái; ván mới không còn dữ liệu ván cũ. | E5-S3, E6-S2, E6-S3 |
 | Nên có | Bóng khối | Thấy trước vị trí khối sẽ dừng. | E4-S4 |
 | Nên có | Giữ khối | Cất hoặc đổi khối, tối đa một lần mỗi lượt rơi. | E4-S3 |

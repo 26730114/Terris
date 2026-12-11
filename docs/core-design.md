@@ -71,7 +71,7 @@ flowchart TD
 - `clearRows()` quét từ dưới lên; hàng đầy bị xóa, các hàng trên dồn xuống một hàng, hàng trên cùng được làm trống. Hàm trả số hàng đã xóa, kể cả khi các hàng không liền nhau.
 - Khi có hàng bị xóa, `lockPiece()` cộng `calcLineScore(số hàng, level)` vào `score`.
 - `calcLineScore` dùng bảng `0, 100, 300, 500, 800` cho 0 đến 4 hàng, nhân với level; quá 4 hàng tính như 4.
-- `totalLines` cộng thêm số hàng vừa xóa; `level = calcLevel(totalLines) = 1 + totalLines / 10`.
+- `totalLines` cộng thêm số hàng vừa xóa; `level = calcLevel(totalLines) = 1 + totalLines`.
 - Tốc độ rơi: `getDropTicks(level) = 11 - level`, tối thiểu `2`; mỗi nhịp dài 50 ms, nên level 1 rơi mỗi 500 ms và nhanh nhất là 100 ms.
 - Điểm cao được ghi vào `highscore.txt` mỗi khi `score` vượt `highScore` (`updateHighScore`).
 
