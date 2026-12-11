@@ -111,6 +111,7 @@ string boardRow(int y, bool showPiece, int ghostY) {
 }
 
 string miniRow(int type, int row, bool dim) {
+    // TODO(Vân Anh, E6-S5): vẽ ô NEXT và HOLD bằng Block::cell thay cho shapes[type]
     if (type < 0) return "";
     int top = 0;
     while (top < 3) {

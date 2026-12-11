@@ -59,6 +59,7 @@ void resetBag() {
 }
 
 void loadPiece(int type) {
+    // TODO(Duy, E4-S5): giữ khối đang rơi bằng Block* tạo từ makeBlock(type), cur lấy từ Block::copyTo
     curType = type;
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
@@ -90,6 +91,7 @@ bool hold() {
 }
 
 void rotate() {
+    // TODO(Duy, E4-S5): gọi rotate() của Block đang rơi thay cho vòng lặp dưới, giữ nguyên phần dịch tường {0, -1, 1, -2, 2}
     int n = 0, r[4][4] = {};
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)

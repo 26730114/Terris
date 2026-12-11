@@ -339,6 +339,8 @@ int main() {
     px = 3; py = 0;
     assert(stepDown() == -1 && py == 1);
 
+    // TODO(Nhân, E7-S5): thêm TC-19 đến TC-21 cho class Block: T xoay 4 lần về hình cũ, O xoay không đổi, I xoay trong khung 4 x 4, rồi sửa số ca ở dòng in kết quả
+
     std::remove(tmpHighScore);
 
     std::cout << "ALL_TETRIS_TESTS_PASSED (19/19)" << std::endl;
