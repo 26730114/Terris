@@ -1,0 +1,87 @@
+\section{Tổng quan và quy trình làm việc}
+
+\subsection{Tổng quan sản phẩm}
+
+Terris là game xếp khối rơi chạy trong terminal, viết bằng C++. Người chơi điều khiển khối đang rơi để lấp đầy hàng ngang; hàng đầy bị xóa và được cộng điểm. Bản hiện tại có các chức năng sau:
+
+\begin{itemize}
+    \item Bảng $10\times 20$, bảy khối I, O, T, S, Z, J, L, mỗi khối một màu.
+    \item Di chuyển trái/phải, xoay có dịch tường, rơi chậm ($+1$ điểm mỗi hàng), thả nhanh ($+2$ điểm mỗi hàng).
+    \item Khối bóng (ghost) chỉ vị trí khối sẽ dừng.
+    \item Ô Next xem trước khối kế tiếp; ô Hold giữ khối, mỗi khối giữ được một lần.
+    \item Bộ sinh khối túi 7: mỗi 7 khối có đủ 7 loại.
+    \item Điểm theo số hàng xóa (100/300/500/800 nhân level), level tăng mỗi 10 hàng, khối rơi nhanh dần.
+    \item Điểm cao lưu vào tệp \texttt{highscore.txt}.
+    \item Màn hình bắt đầu (Chơi, Hướng dẫn, Thoát), trang hướng dẫn phím, màn hình tạm dừng (Tiếp tục, Chơi lại, Thoát), màn hình kết thúc (Chơi lại, Thoát).
+    \item Nhạc nền và hiệu ứng âm thanh khi di chuyển, xoay, thả, xóa hàng, lên level, thua; phím \texttt{m} bật/tắt.
+    \item Báo ``Terminal too small'' khi cửa sổ nhỏ hơn $44\times 23$ ký tự.
+\end{itemize}
+
+\subsection{Công nghệ}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\linewidth} >{\raggedright\arraybackslash}p{0.72\linewidth}}
+\toprule
+\textbf{Phần} & \textbf{Cách làm} \\
+\midrule
+Ngôn ngữ, build & C++17, \texttt{make} (Makefile tách đối tượng theo module) \\
+Nhận phím & \texttt{termios}: tắt chế độ chờ Enter và tắt hiện phím, đọc không chặn; khôi phục terminal khi thoát \\
+Hiển thị & Mã thoát ANSI 256 màu; vẽ đè từ góc trên màn hình thay vì xóa màn hình, nên không nhấp nháy \\
+Âm thanh & Lúc khởi động, game tự tạo các tệp WAV (nhạc và hiệu ứng) rồi phát nền bằng \texttt{afplay} (macOS) hoặc \texttt{paplay}/\texttt{aplay} (Linux); không có trình phát thì game chạy im lặng \\
+Kiểm thử & \texttt{tests/test\_tetris.cpp} chạy bằng \texttt{make test}; danh sách ca kiểm thử ở \texttt{tests/TEST\_CASES.md} \\
+\bottomrule
+\end{tabular}
+\caption{Công nghệ sử dụng}
+\label{tab:tech}
+\end{table}
+
+\subsection{Quy trình làm việc}
+
+Mỗi story đi qua các bước sau:
+
+\begin{enumerate}
+    \item Thẻ Trello nằm ở cột Cần làm.
+    \item Tạo nhánh theo story và commit theo quy ước.
+    \item Mở pull request theo mẫu; thẻ chuyển sang Chờ duyệt.
+    \item Gộp vào \texttt{main}; thẻ chuyển sang Hoàn tất.
+\end{enumerate}
+
+\begin{itemize}
+    \item \textbf{Kho mã:} GitHub \texttt{26730114/Terris}, nhánh chính \texttt{main}.
+    \item \textbf{Nhánh:} mỗi story một nhánh, đặt tên \texttt{\textless{}type\textgreater{}/\textless{}story\textgreater{}-\textless{}short-name\textgreater{}}, ví dụ \texttt{feat/e5-s1-scoring}.
+    \item \textbf{Commit:} theo dạng \texttt{\textless{}type\textgreater{}(\textless{}scope\textgreater{}): \textless{}summary\textgreater{} [\textless{}story\textgreater{}]}, ví dụ \texttt{feat(score): implement line-clear and drop scoring [E5-S1]}. Các loại dùng: \texttt{feat}, \texttt{fix}, \texttt{docs}, \texttt{test}, \texttt{refactor}, \texttt{chore}.
+    \item \textbf{Pull request:} mẫu \texttt{.github/pull\_request\_template.md} yêu cầu ghi thẻ Trello, nội dung thay đổi, cách kiểm thử và danh sách tự kiểm.
+    \item \textbf{Trello:} bảng \texttt{Tetris} có các cột Epic, Cần làm, Đang thực hiện, Chờ duyệt, Hoàn tất. Mỗi story có người chính, người phụ, người kiểm tra, hạn và danh sách subtask.
+    \item \textbf{Mốc phát hành:} tag \texttt{v0.1} là bản chơi được đầu tiên (khối rơi, di chuyển, xoay, xóa hàng); tag \texttt{v1.0-rc} là bản đầy đủ để bắt đầu kiểm thử.
+\end{itemize}
+
+Hai điểm lệch so với kế hoạch ban đầu:
+
+\begin{itemize}
+    \item Nhánh \texttt{main} không bật bảo vệ (bắt buộc pull request và người duyệt). Đây là quyết định của nhóm; quy ước ``không push thẳng lên main'' chỉ ghi trong README.
+    \item Cả 12 pull request đã gộp đều không có lượt review nào được ghi trên GitHub.
+\end{itemize}
+
+\subsection{Đóng góp}
+
+Số liệu lấy từ \texttt{git log} và danh sách pull request trên GitHub, tính đến ngày 11/12/2026. Commit gộp (merge) được đếm riêng.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.36\linewidth} c c >{\raggedright\arraybackslash}p{0.26\linewidth}}
+\toprule
+\textbf{Thành viên (tài khoản Git)} & \textbf{Commit thường} & \textbf{Commit gộp} & \textbf{Pull request đã mở} \\
+\midrule
+Trần Minh Mẫn (\texttt{26730114}) & 25 & 3 & 4 (\#6, \#9, \#10, \#11) \\
+Nguyễn Quang Nhân (\texttt{26730120}, \texttt{nhannqgh}) & 8 & 13 & 8 (\#1--\#5, \#7, \#8, \#12) \\
+Bình, Duy, Vân Anh & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Đóng góp trong kho mã}
+\label{tab:contribution}
+\end{table}
+
+Ba thành viên chưa có commit nào trong kho mã. Bảng chỉ đếm commit và pull request, không phản ánh phần việc ngoài kho mã như báo cáo trên Overleaf hay quản lý Trello.

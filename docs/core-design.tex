@@ -1,0 +1,106 @@
+\section{Thiết kế logic lõi}
+
+Logic lõi nằm trong hai module: \texttt{src/board} giữ bảng và khối, \texttt{src/game} giữ điểm, level và trạng thái ván. Phần nhận phím, vẽ màn hình và âm thanh chỉ gọi các hàm của hai module này.
+
+\subsection{Các module}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.34\linewidth} >{\raggedright\arraybackslash}p{0.38\linewidth}}
+\toprule
+\textbf{Module} & \textbf{Dữ liệu} & \textbf{Hàm chính} \\
+\midrule
+\texttt{src/board} & \texttt{board[H][W]}, \texttt{shapes[7][4][4]}, \texttt{colors[7]}, khối hiện tại \texttt{cur}, \texttt{curType}, \texttt{px}, \texttt{py}, túi 7 khối, \texttt{holdType}, \texttt{holdUsed} & \texttt{initBoard}, \texttt{getCell}, \texttt{fits}, \texttt{loadPiece}, \texttt{spawn}, \texttt{peekNext}, \texttt{resetBag}, \texttt{hold}, \texttt{rotate}, \texttt{dropDistance}, \texttt{clearRows} \\
+\midrule
+\texttt{src/game} & \texttt{score}, \texttt{level}, \texttt{totalLines}, \texttt{highScore}, \texttt{gameOver} & \texttt{resetGame}, \texttt{lockPiece}, \texttt{stepDown}, \texttt{hardDrop}, \texttt{calcLineScore}, \texttt{addDropScore}, \texttt{calcLevel}, \texttt{getDropTicks}, \texttt{loadHighScore}, \texttt{saveHighScore}, \texttt{updateHighScore} \\
+\bottomrule
+\end{tabular}
+\caption{Hai module của logic lõi}
+\label{tab:core-modules}
+\end{table}
+
+\subsection{Vòng đời một khối}
+
+\begin{enumerate}
+    \item \texttt{spawn()} lấy khối từ túi 7. Nếu đỉnh bảng không còn chỗ, \texttt{gameOver} được đặt là \texttt{true} và ván kết thúc.
+    \item Khối rơi theo nhịp. Người chơi di chuyển, xoay hoặc giữ khối.
+    \item Khi khối không rơi tiếp được, hoặc người chơi thả nhanh, \texttt{lockPiece()} ghi khối vào bảng.
+    \item \texttt{clearRows()} xóa các hàng đầy.
+    \item Điểm, số hàng và level được cập nhật, rồi quay lại bước 1.
+\end{enumerate}
+
+\subsection{Bảng chơi}
+
+\begin{itemize}
+    \item Bảng là mảng \texttt{int board[H][W]} với \texttt{W = 10}, \texttt{H = 20}.
+    \item Ô trống có giá trị $0$. Ô đã khóa lưu \emph{loại khối + 1} (từ $1$ đến $7$), để phần vẽ biết tô màu nào.
+    \item \texttt{initBoard()} đặt mọi ô về $0$.
+    \item \texttt{getCell(x, y)} trả giá trị ô, hoặc $-1$ nếu $(x, y)$ nằm ngoài bảng.
+\end{itemize}
+
+\subsection{Bảy khối và màu}
+
+\begin{itemize}
+    \item Mỗi khối là một ma trận $4\times 4$ trong \texttt{shapes[7][4][4]}, theo thứ tự I, O, T, S, Z, J, L. Ô có giá trị $1$ là phần thân khối.
+    \item \texttt{colors[7]} giữ mã màu 256 màu của terminal cho từng khối: $51, 220, 135, 46, 196, 33, 208$.
+    \item Khối đang rơi là \texttt{cur[4][4]}, loại khối là \texttt{curType}, góc trên trái của ma trận nằm ở \texttt{(px, py)}.
+    \item \texttt{loadPiece(type)} chép hình khối vào \texttt{cur} và đặt khối ở \texttt{px = 3}, \texttt{py = 0}.
+\end{itemize}
+
+\subsection{Va chạm}
+
+\texttt{fits(s, x, y)} kiểm tra ma trận \texttt{s} đặt tại \texttt{(x, y)} có hợp lệ không. Với mỗi ô thân khối, hàm gọi \texttt{getCell}. Ô ngoài bảng ($-1$) hoặc ô đã có gạch (khác $0$) đều làm hàm trả \texttt{false}. Mọi thao tác di chuyển, xoay, rơi đều thử bằng \texttt{fits} trước khi đổi vị trí.
+
+\subsection{Xoay và dịch tường}
+
+\begin{itemize}
+    \item \texttt{rotate()} xoay khối $90^\circ$ theo chiều kim đồng hồ trong khung riêng của khối.
+    \item Cỡ khung $n$ là chỉ số hàng hoặc cột lớn nhất có ô thân khối, cộng 1: $2$ cho O, $3$ cho T, S, Z, J, L, $4$ cho I.
+    \item Trong khung $n\times n$, ô $(i, j)$ chuyển sang $(j, n - 1 - i)$. Nhờ khung riêng, khối O xoay xong vẫn đứng yên tại chỗ.
+    \item Sau khi xoay, hàm thử lần lượt độ dịch ngang $0, -1, +1, -2, +2$ (dịch tường đơn giản). Vị trí đầu tiên vừa thì được nhận; không vị trí nào vừa thì khối giữ nguyên hình cũ.
+\end{itemize}
+
+\subsection{Khoảng thả, rơi và thả nhanh}
+
+\begin{itemize}
+    \item \texttt{dropDistance()} đếm số hàng khối còn rơi được trước khi chạm đáy hoặc chạm gạch. Khối bóng (ghost) được vẽ tại hàng \texttt{py + dropDistance()}.
+    \item \texttt{stepDown()} là một nhịp rơi: nếu rơi được thì tăng \texttt{py} và trả $-1$; nếu không thì khóa khối, sinh khối mới và trả số hàng vừa xóa.
+    \item \texttt{hardDrop()} đưa khối xuống \texttt{dropDistance()} hàng, cộng $+2$ điểm mỗi hàng, khóa khối, sinh khối mới và trả số hàng vừa xóa.
+    \item Rơi chậm do người chơi bấm cộng $+1$ điểm mỗi hàng qua \texttt{addDropScore(1, false)}.
+\end{itemize}
+
+\subsection{Khóa khối, xóa hàng, điểm và level}
+
+\begin{itemize}
+    \item \texttt{lockPiece()} ghi khối vào bảng (\texttt{curType + 1}), rồi gọi \texttt{clearRows()}.
+    \item \texttt{clearRows()} quét từ dưới lên. Hàng đầy bị xóa, các hàng trên dồn xuống một hàng, hàng trên cùng được làm trống. Hàm trả số hàng đã xóa, kể cả khi các hàng không liền nhau.
+    \item Khi có hàng bị xóa, \texttt{lockPiece()} cộng \texttt{calcLineScore(số hàng, level)} vào \texttt{score}. Hàm này dùng bảng $0, 100, 300, 500, 800$ cho 0 đến 4 hàng, nhân với level; quá 4 hàng tính như 4.
+    \item \texttt{totalLines} cộng thêm số hàng vừa xóa; \texttt{level} $= 1 + \lfloor \texttt{totalLines} / 10 \rfloor$.
+    \item Tốc độ rơi: \texttt{getDropTicks(level)} $= 11 - \texttt{level}$, tối thiểu $2$. Mỗi nhịp dài 50~ms, nên level 1 rơi mỗi 500~ms và nhanh nhất là 100~ms.
+    \item Điểm cao được ghi vào \texttt{highscore.txt} mỗi khi \texttt{score} vượt \texttt{highScore} (\texttt{updateHighScore}).
+\end{itemize}
+
+\subsection{Bộ sinh khối túi 7}
+
+\begin{itemize}
+    \item Túi \texttt{bag[7]} chứa đủ 7 loại khối, được xáo trộn bằng thuật toán Fisher--Yates.
+    \item Mỗi lần lấy khối, hàm lấy phần tử tiếp theo trong túi; hết túi thì xáo túi mới. Vì vậy mỗi 7 khối liên tiếp theo túi có đủ 7 loại, không loại nào lặp.
+    \item \texttt{peekNext()} trả loại khối sẽ ra ở lần \texttt{spawn()} kế tiếp; ô Next dùng hàm này.
+    \item \texttt{resetBag()} làm rỗng túi; \texttt{resetGame()} gọi nó để ván mới bắt đầu túi mới.
+\end{itemize}
+
+\subsection{Giữ khối (Hold)}
+
+\begin{itemize}
+    \item \texttt{holdType} là loại khối đang giữ ($-1$ khi chưa giữ); \texttt{holdUsed} cho biết khối hiện tại đã dùng Hold chưa.
+    \item Lần giữ đầu tiên: khối hiện tại vào ô Hold, khối tiếp theo được sinh ra. Các lần sau: khối hiện tại và khối đang giữ đổi chỗ; khối lấy ra bắt đầu lại ở đỉnh bảng.
+    \item Mỗi khối chỉ được giữ một lần; \texttt{spawn()} đặt lại \texttt{holdUsed = false} khi khối mới xuất hiện.
+    \item Nếu khối lấy ra không còn chỗ ở đỉnh, \texttt{hold()} trả \texttt{false} và ván kết thúc.
+\end{itemize}
+
+\subsection{Sinh khối và kết thúc ván}
+
+\texttt{spawn()} lấy loại khối từ \texttt{peekNext()}, rút khối kế tiếp từ túi, gọi \texttt{loadPiece} và trả \texttt{fits(cur, px, py)}. Khi hàm trả \texttt{false}, khối mới không còn chỗ ở đỉnh và \texttt{gameOver} được đặt là \texttt{true}. \texttt{resetGame()} lưu điểm cao, làm trống bảng, làm rỗng túi, xóa ô Hold, đặt \texttt{score = 0}, \texttt{level = 1}, \texttt{totalLines = 0}, rồi sinh khối đầu tiên.
+
+Các hàm trên được kiểm thử tự động trong \texttt{tests/test\_tetris.cpp} (chạy bằng \texttt{make test}); danh sách ca kiểm thử nằm ở \texttt{tests/TEST\_CASES.md}.

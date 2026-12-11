@@ -62,6 +62,7 @@ void resetGame() {
     updateHighScore();
     initBoard();
     resetBag();
+    holdType = -1;
     score = 0;
     level = 1;
     totalLines = 0;
@@ -80,5 +81,24 @@ int lockPiece() {
         level = calcLevel(totalLines);
         updateHighScore();
     }
+    return cleared;
+}
+
+int stepDown() {
+    if (fits(cur, px, py + 1)) {
+        py++;
+        return -1;
+    }
+    int cleared = lockPiece();
+    if (!spawn()) gameOver = true;
+    return cleared;
+}
+
+int hardDrop() {
+    int d = dropDistance();
+    py += d;
+    addDropScore(d, true);
+    int cleared = lockPiece();
+    if (!spawn()) gameOver = true;
     return cleared;
 }

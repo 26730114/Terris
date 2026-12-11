@@ -287,8 +287,60 @@ int main() {
     }
     for (int t = 0; t < 7; t++) assert(afterReset[t] == 1);
 
+    resetGame();
+    assert(holdType == -1 && !holdUsed);
+    int firstType = curType;
+    int nextBefore = peekNext();
+    assert(hold());
+    assert(holdType == firstType);
+    assert(curType == nextBefore);
+    assert(holdUsed);
+    int secondType = curType;
+    px = 5; py = 6;
+    assert(hold());
+    assert(curType == secondType && holdType == firstType && px == 5 && py == 6);
+    initBoard();
+    stepDown();
+    while (stepDown() < 0) {}
+    assert(!holdUsed);
+    int third = curType;
+    assert(hold());
+    assert(curType == firstType && holdType == third);
+    assert(px == 3 && py == 0);
+
+    resetGame();
+    initBoard();
+    score = 0;
+    loadPiece(1);
+    int lockedType = curType;
+    int expectedNext = peekNext();
+    int d = dropDistance();
+    assert(d == H - 2);
+    int ghostY = py + d;
+    assert(fits(cur, px, ghostY) && !fits(cur, px, ghostY + 1));
+    assert(hardDrop() == 0);
+    assert(score == 2 * (H - 2));
+    assert(board[H - 1][3] == lockedType + 1 && board[H - 2][4] == lockedType + 1);
+    assert(curType == expectedNext && py == 0);
+
+    resetGame();
+    initBoard();
+    for (int x = 0; x < W; x++) if (x != 4 && x != 5) board[H - 1][x] = 1;
+    loadPiece(1);
+    px = 4; py = 0;
+    score = 0;
+    assert(hardDrop() == 1);
+    assert(totalLines == 1);
+    assert(score == 2 * (H - 2) + 100);
+
+    resetGame();
+    initBoard();
+    loadPiece(2);
+    px = 3; py = 0;
+    assert(stepDown() == -1 && py == 1);
+
     std::remove(tmpHighScore);
 
-    std::cout << "ALL_TETRIS_TESTS_PASSED (15/15)" << std::endl;
+    std::cout << "ALL_TETRIS_TESTS_PASSED (19/19)" << std::endl;
     return 0;
 }

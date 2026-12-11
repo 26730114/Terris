@@ -13,3 +13,5 @@ int calcLevel(int lines);
 int getDropTicks(int curLevel);
 void resetGame();
 int lockPiece();
+int stepDown();
+int hardDrop();
