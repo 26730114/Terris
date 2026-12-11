@@ -9,13 +9,13 @@
 Để kiểm soát chất lượng mã nguồn khi các thành viên phát triển song song trên nhiều nhánh GitHub và đối chiếu minh bạch với bảng công việc Trello, nhóm kết hợp hai phương pháp kiểm thử:
 
 \begin{itemize}
-    \item \textbf{Kiểm thử tự động mức hàm và tích hợp (\texttt{tests/test\_tetris.cpp}):} Bộ kiểm thử cô lập điểm vào chương trình để gọi trực tiếp các hàm xử lý bảng chơi (\texttt{initBoard}, \texttt{getCell}), va chạm (\texttt{fits}), xoay khối và dịch tường (\texttt{rotate}), khoảng thả (\texttt{dropDistance}), khóa khối và xóa hàng (\texttt{lockPiece}), tính điểm, tăng cấp độ, phát hiện thua, chơi lại và đọc/ghi tệp điểm cao mà không cần sửa đổi mã nguồn sản phẩm. Đường dẫn lưu điểm cao được chuyển hướng sang tệp tạm trong \texttt{/tmp} và tự động dọn sạch sau khi chạy nhằm đảm bảo tính độc lập giữa các lần kiểm thử. Chương trình được biên dịch với cờ cảnh báo nghiêm ngặt \texttt{g++ -Wall -Wextra -std=c++17}.
+    \item \textbf{Kiểm thử tự động mức hàm và tích hợp (\texttt{tests/test\_tetris.cpp}):} Bộ kiểm thử include các header \texttt{src/board.h}, \texttt{src/game.h} và liên kết với các module \texttt{src/*.o} (trừ \texttt{main.o}) để gọi trực tiếp các hàm xử lý bảng chơi (\texttt{initBoard}, \texttt{getCell}), va chạm (\texttt{fits}), xoay khối và dịch tường (\texttt{rotate}), khoảng thả (\texttt{dropDistance}), khóa khối và xóa hàng (\texttt{lockPiece}), rơi theo nhịp và thả nhanh (\texttt{stepDown}, \texttt{hardDrop}), giữ khối (\texttt{hold}), túi 7 khối (\texttt{peekNext}), tính điểm, tăng cấp độ, phát hiện thua, chơi lại và đọc/ghi tệp điểm cao mà không cần sửa đổi mã nguồn sản phẩm. Đường dẫn lưu điểm cao được chuyển hướng sang tệp tạm trong \texttt{/tmp} và tự động dọn sạch sau khi chạy nhằm đảm bảo tính độc lập giữa các lần kiểm thử. Lệnh \texttt{make test} biên dịch với cờ cảnh báo nghiêm ngặt \texttt{-std=c++17 -Wall -Wextra} và in \texttt{ALL\_TETRIS\_TESTS\_PASSED (19/19)}.
     \item \textbf{Kiểm thử hộp đen đối chiếu theo thẻ Trello (\texttt{tests/TEST\_CASES.md}):} Bộ 18 ca kiểm thử (\texttt{TC-01}--\texttt{TC-18}) được thiết kế bao phủ toàn bộ các nhóm chức năng \emph{Bắt buộc} và \emph{Nên có} đã cam kết ở Giai đoạn~1, gắn trực tiếp với mã thẻ Story thuộc các Epic \texttt{E3}, \texttt{E4}, \texttt{E5} và \texttt{E6} trên Trello.
 \end{itemize}
 
 \subsection{Danh sách ca kiểm thử và kết quả}
 
-Bảng~\ref{tab:test-cases} trình bày danh sách ca kiểm thử, dữ liệu/thao tác kiểm tra, kết quả mong đợi và kết quả thực tế trên nhánh \texttt{main} (tính đến sau khi gộp các Pull Request \texttt{\#1}--\texttt{\#6}).
+Bảng~\ref{tab:test-cases} trình bày danh sách ca kiểm thử, dữ liệu/thao tác kiểm tra, kết quả mong đợi và kết quả thực tế trên bản tích hợp \texttt{v1.0-rc} (ngày 11/12/2026).
 
 \begin{longtable}{@{}p{1.2cm}p{1.7cm}p{3.0cm}p{3.8cm}p{3.1cm}p{1.8cm}@{}}
 \caption{Danh sách ca kiểm thử và kết quả đối chiếu Trello}
@@ -48,7 +48,7 @@ Bảng~\ref{tab:test-cases} trình bày danh sách ca kiểm thử, dữ liệu/
 \addlinespace
 \texttt{TC-09} & \texttt{E5-S3} & Chơi lại và đặt lại trạng thái (\texttt{resetGame}) & Xóa sạch bảng $10\times 20$, đặt lại \texttt{score=0}, \texttt{level=1}, \texttt{totalLines=0}, \texttt{gameOver=false}. & Khớp hoàn toàn qua kiểm thử tự động. & Đạt \\
 \addlinespace
-\texttt{TC-10} & \texttt{E4-S3} & Ô Tiếp theo (\texttt{Next}) và ô Giữ (\texttt{Hold}) & Xem trước khối kế tiếp; chỉ cho phép đổi \texttt{Hold} tối đa 1 lần mỗi lượt rơi. & Chưa tích hợp; thẻ \texttt{E4-S3} đang ở cột \emph{Cần làm} trên Trello. & Không đạt (chờ \texttt{E4-S3}) \\
+\texttt{TC-10} & \texttt{E4-S3} & Ô Tiếp theo (\texttt{Next}) và ô Giữ (\texttt{Hold}) & Xem trước khối kế tiếp; chỉ cho phép đổi \texttt{Hold} tối đa 1 lần mỗi lượt rơi. & Khớp hoàn toàn qua kiểm thử tự động: lần giữ thứ hai trong cùng lượt bị bỏ qua. & Đạt \\
 \addlinespace
 \texttt{TC-11} & \texttt{E5-S4} & Lưu và đọc điểm cao (\texttt{highscore.txt}) & Giữ điểm cao nhất qua các lần chạy; tệp thiếu, rỗng, hỏng hoặc âm trả $0$; số tràn kẹp tại \texttt{INT\_MAX}. & Khớp hoàn toàn qua kiểm thử tự động sau PR~\texttt{\#4}. & Đạt \\
 \addlinespace
@@ -60,14 +60,14 @@ Bảng~\ref{tab:test-cases} trình bày danh sách ca kiểm thử, dữ liệu/
 \addlinespace
 \texttt{TC-15} & \texttt{E3-S3} & Số hàng xóa và hàng không liên tiếp (\texttt{lockPiece}) & Xóa 2 hàng đầy không liên tiếp (\texttt{H-1}, \texttt{H-3}), trả về $2$ và dồn đúng hàng lẻ; không đầy trả $0$. & Khớp hoàn toàn qua kiểm thử tự động (PR~\texttt{\#6}). & Đạt \\
 \addlinespace
-\texttt{TC-16} & \texttt{E3-S4} & Bộ sinh khối túi 7 (\texttt{7-bag}) & Mỗi chu kỳ 7 khối liên tiếp xuất hiện đủ 7 loại Tetromino. & Hiện dùng \texttt{rand()\%7}; thẻ \texttt{E3-S4} ở cột \emph{Cần làm}. & Không đạt (chờ \texttt{E3-S4}) \\
+\texttt{TC-16} & \texttt{E3-S4} & Bộ sinh khối túi 7 (\texttt{7-bag}) & Mỗi chu kỳ 7 khối liên tiếp xuất hiện đủ 7 loại Tetromino. & Khớp hoàn toàn qua kiểm thử tự động: 3 túi liên tiếp đủ 7 loại (PR~\texttt{\#11}). & Đạt \\
 \addlinespace
-\texttt{TC-17} & \texttt{E4-S1}, \texttt{E4-S2}, \texttt{E4-S4} & Phím không chặn, màu ANSI, Ghost và Hard drop & Phím phản hồi ngay, khôi phục terminal; vẽ 7 màu ANSI, khối bóng và thả nhanh. & Đã đạt đọc phím không chặn và HUD; màu, Ghost, phím Space chờ \texttt{E4-S2}, \texttt{E4-S4}. & Không đạt (chờ \texttt{E4}) \\
+\texttt{TC-17} & \texttt{E4-S1}, \texttt{E4-S2}, \texttt{E4-S4} & Phím không chặn, màu ANSI, Ghost và Hard drop & Phím phản hồi ngay, khôi phục terminal; vẽ 7 màu ANSI, khối bóng và thả nhanh. & Chơi thử qua pseudo-terminal: termios, 7 màu 256-color, vẽ đè không nhấp nháy, khối bóng đúng chỗ; thả nhanh kiểm tự động. & Đạt \\
 \addlinespace
-\texttt{TC-18} & \texttt{E6-S1}--\texttt{E6-S3} & Màn hình bắt đầu, tạm dừng và kết thúc & Chọn được menu bắt đầu/hướng dẫn, tạm dừng giữ nguyên trạng thái, kết thúc cho chơi lại. & Đã có dòng \texttt{Game Over} kèm phím \texttt{R/Q}; menu và tạm dừng chờ Epic \texttt{E6}. & Không đạt (chờ \texttt{E6}) \\
+\texttt{TC-18} & \texttt{E6-S1}--\texttt{E6-S3} & Màn hình bắt đầu, tạm dừng và kết thúc & Chọn được menu bắt đầu/hướng dẫn, tạm dừng giữ nguyên trạng thái, kết thúc cho chơi lại. & Chơi thử qua pseudo-terminal: menu chọn bằng phím, tạm dừng không rơi khối, Game Over cho chơi lại bằng \texttt{resetGame()}. & Đạt \\
 \end{longtable}
 
-Tổng kết trên nhánh \texttt{main}: \textbf{14/18 ca Đạt} ($77{,}8\%$, tương ứng $100\%$ các chức năng đã hoàn thành và gộp qua PR~\texttt{\#1}--\texttt{\#6}, không có lỗi hồi quy), và \textbf{4/18 ca Không đạt tạm thời} ($22{,}2\%$) do thuộc các thẻ đang ở cột \emph{Cần làm} trên Trello trước mốc tích hợp bản \texttt{v1.0-rc} (\texttt{E2-S4}).
+Tổng kết trên bản \texttt{v1.0-rc}: \textbf{18/18 ca Đạt} ($100\%$), không có lỗi hồi quy. Phần còn lại trước khi đóng gói báo cáo cuối là nhờ 2--3 người ngoài nhóm chơi thử và ghi nhận góp ý (\texttt{E7-S4}).
 
 \subsection{Các lỗi và xung đột tích hợp đã phát hiện, khắc phục}
 

@@ -1,0 +1,140 @@
+\section{Giao diện và điều khiển}
+
+Game chạy hoàn toàn trong terminal. Vòng lặp chính đọc phím mỗi 8~ms, cho khối rơi theo thời gian thực và chỉ vẽ lại khi có thay đổi. Màn hình được vẽ đè tại chỗ nên không nhấp nháy. Game có 5 màn hình: bắt đầu, hướng dẫn, đang chơi, tạm dừng và kết thúc. Nhạc nền và hiệu ứng âm thanh được tạo ngay khi game khởi động.
+
+\subsection{Vòng lặp game}
+
+Mỗi vòng lặp trong \texttt{src/main.cpp} làm lần lượt các việc sau:
+
+\begin{enumerate}
+    \item \textbf{Đọc phím:} gọi \texttt{readKey()} đến khi hết phím đang chờ. Mỗi phím bật cờ \texttt{dirty} để vẽ lại.
+    \item \textbf{Trọng lực:} khi đang chơi, nếu thời gian từ lần rơi trước đạt \texttt{getDropTicks(level)} $\times 50$~ms thì gọi \texttt{stepDown()}. Ở level 1 là 500~ms, giảm 50~ms mỗi level, nhanh nhất 100~ms. Rơi chậm, thả nhanh và Hold đặt lại mốc thời gian này.
+    \item \textbf{Nhạc nền:} phát lại bài nhạc nếu bài trước đã hết.
+    \item \textbf{Vẽ lại:} chỉ vẽ khi cờ \texttt{dirty} bật, khi cửa sổ đổi kích thước, hoặc khi khung bảng đang nháy sáng.
+    \item \textbf{Nghỉ 8~ms} rồi lặp lại.
+\end{enumerate}
+
+\subsection{Các màn hình}
+
+Bảng~\ref{tab:screens} liệt kê các màn hình và cách chuyển giữa chúng.
+
+\begin{table}[htbp]
+\centering
+\caption{Các màn hình của game}
+\label{tab:screens}
+\begin{tabular}{@{}p{1.6cm}p{5.6cm}p{6.2cm}@{}}
+\toprule
+\textbf{Màn hình} & \textbf{Nội dung} & \textbf{Chuyển sang} \\
+\midrule
+\texttt{START} & Tên game cỡ lớn, menu Play / How to play / Quit, điểm cao. & Play $\rightarrow$ \texttt{PLAY}; How to play $\rightarrow$ \texttt{HELP}; Quit hoặc \texttt{q} $\rightarrow$ thoát. \\
+\addlinespace
+\texttt{HELP} & Bảng phím, luật tính điểm, tốc độ theo level. & Phím bất kỳ $\rightarrow$ \texttt{START}. \\
+\addlinespace
+\texttt{PLAY} & Bảng chơi, khối bóng, khung bên SCORE, LEVEL, LINES, HIGH SCORE, NEXT, HOLD. & \texttt{p}/\texttt{Esc} $\rightarrow$ \texttt{PAUSE}; khối mới không còn chỗ $\rightarrow$ \texttt{OVER}; \texttt{q} $\rightarrow$ thoát. \\
+\addlinespace
+\texttt{PAUSE} & Bảng chơi giữ nguyên, hộp PAUSED với Resume / Restart / Quit. Khối không rơi, nhạc nền dừng. & Resume, \texttt{p}, \texttt{Esc} $\rightarrow$ \texttt{PLAY} đúng trạng thái cũ; Restart $\rightarrow$ ván mới; Quit $\rightarrow$ thoát. \\
+\addlinespace
+\texttt{OVER} & Hộp GAME OVER, dòng ``New high score!'' nếu phá kỷ lục, Play again / Quit. & Play again (\texttt{Enter}) hoặc \texttt{r} $\rightarrow$ ván mới; Quit $\rightarrow$ thoát. \texttt{Space} không mở ván mới để tránh lỡ tay. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Chơi lại từ màn hình tạm dừng và kết thúc đều gọi \texttt{resetGame()} của phần trạng thái game. Trong menu, \texttt{$\uparrow$}/\texttt{$\downarrow$} để chọn, \texttt{Enter} để xác nhận.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{images/start.png}
+\caption{Màn hình bắt đầu}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{images/help.png}
+\caption{Màn hình hướng dẫn}
+\end{figure}
+
+\subsection{Nhận phím}
+
+Phần nhận phím nằm trong \texttt{src/input.cpp}.
+
+\begin{itemize}
+    \item \textbf{Chế độ thô (termios):} \texttt{startInput()} tắt \texttt{ICANON} và \texttt{ECHO}, đặt \texttt{VMIN = 0}, \texttt{VTIME = 0}. Phím có tác dụng ngay, không cần Enter, không hiện chữ lên màn hình, và \texttt{read()} không chờ khi chưa có phím.
+    \item \textbf{Phím mũi tên:} chuỗi \texttt{ESC [ A/B/C/D} (hoặc \texttt{ESC O \ldots}) được đổi thành lên, xuống, phải, trái. \texttt{ESC} đứng một mình là phím Esc. \texttt{Enter} nhận cả \texttt{\textbackslash r} và \texttt{\textbackslash n}. Chữ hoa được đổi thành chữ thường.
+    \item \textbf{Trả lại terminal:} \texttt{stopInput()} khôi phục cài đặt termios cũ, hiện lại con trỏ và rời màn hình phụ. Hàm này được đăng ký với \texttt{atexit} và được gọi trong bộ xử lý tín hiệu \texttt{SIGINT}, \texttt{SIGTERM}, \texttt{SIGHUP}, nên thoát bằng \texttt{q} hay Ctrl-C đều trả terminal về như cũ.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng phím điều khiển}
+\label{tab:keys}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Phím} & \textbf{Tác dụng} \\
+\midrule
+$\leftarrow$ / \texttt{a} & Sang trái \\
+$\rightarrow$ / \texttt{d} & Sang phải \\
+$\uparrow$ / \texttt{w} / \texttt{x} & Xoay \\
+$\downarrow$ / \texttt{s} & Rơi chậm, +1 điểm mỗi hàng \\
+\texttt{Space} & Thả nhanh, +2 điểm mỗi hàng, khóa ngay \\
+\texttt{c} & Giữ khối, mỗi khối một lần \\
+\texttt{p} / \texttt{Esc} & Tạm dừng \\
+\texttt{m} & Bật/tắt nhạc và âm thanh \\
+\texttt{r} & Chơi lại \\
+\texttt{q} & Thoát \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Vẽ màn hình không nhấp nháy}
+
+Phần vẽ nằm trong \texttt{src/render.cpp}.
+
+\begin{itemize}
+    \item \textbf{Màn hình phụ và con trỏ ẩn:} khi khởi động, game chuyển sang màn hình phụ của terminal (\texttt{ESC[?1049h}) và ẩn con trỏ (\texttt{ESC[?25l}). Khi thoát, màn hình cũ của người dùng hiện lại nguyên vẹn.
+    \item \textbf{Vẽ đè, không xóa:} mỗi khung hình đưa con trỏ về góc trên (\texttt{ESC[H}), ghi đè từng dòng, xóa phần thừa cuối dòng (\texttt{ESC[K}) và phần thừa bên dưới (\texttt{ESC[J}). Game không gọi lệnh \texttt{clear}, nên không có lúc màn hình trống.
+    \item \textbf{Một lần ghi mỗi khung hình:} cả khung hình được ghép thành một chuỗi rồi ghi ra một lần bằng \texttt{write()}.
+    \item \textbf{Căn giữa:} khung $44 \times 23$ ký tự được căn giữa theo kích thước terminal đọc bằng \texttt{ioctl(TIOCGWINSZ)}.
+    \item \textbf{Terminal quá nhỏ:} nếu cửa sổ nhỏ hơn $44 \times 23$, game hiện ``Terminal too small'' kèm kích thước cần và kích thước hiện tại, rồi tự vẽ lại khi cửa sổ đủ lớn.
+\end{itemize}
+
+\subsection{Bảng chơi và khung bên}
+
+\begin{itemize}
+    \item \textbf{Màu:} dùng bảng 256 màu, mỗi khối một màu: I xanh lơ, O vàng, T tím, S xanh lá, Z đỏ, J xanh dương, L cam. Mỗi ô có một vạch sáng phía trên để các ô cạnh nhau vẫn tách bạch.
+    \item \textbf{Ô trống:} nền xám đậm với chấm mờ làm lưới.
+    \item \textbf{Khối bóng:} vẽ bằng ký tự đổ bóng cùng màu khối, tại hàng \texttt{py + dropDistance()}, tức chỗ khối sẽ dừng nếu thả nhanh. Khối bóng không vẽ đè lên khối thật.
+    \item \textbf{Khung bên:} tên game, SCORE, LEVEL, LINES, HIGH SCORE, ô NEXT (khối từ \texttt{peekNext()}), ô HOLD (chuyển xám và ghi ``HOLD (used)'' khi đã giữ trong lượt này), trạng thái âm thanh và phím tắt.
+    \item \textbf{Nháy khung khi xóa hàng:} viền bảng nháy trắng 160~ms khi xóa 1--3 hàng, nháy vàng 260~ms khi xóa 4 hàng.
+\end{itemize}
+
+Các ảnh dưới đây được dựng lại từ chính dữ liệu game ghi ra terminal khi chạy thật, không vẽ tay.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{images/play.png}
+\caption{Đang chơi: khối bóng, ô NEXT và HOLD}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{images/pause.png}
+\caption{Tạm dừng}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{images/game-over.png}
+\caption{Kết thúc ván, phá kỷ lục}
+\end{figure}
+
+\subsection{Âm thanh}
+
+Phần âm thanh nằm trong \texttt{src/sound.cpp}.
+
+\begin{itemize}
+    \item \textbf{Tạo âm thanh khi khởi động:} game tự tổng hợp nhạc nền (vòng lặp khoảng 24 giây) và 10 hiệu ứng thành tệp WAV (22050~Hz, 16-bit, mono) trong thư mục tạm \texttt{terris-sounds-<uid>}. Mã nguồn không kèm tệp âm thanh nào.
+    \item \textbf{Phát âm thanh:} dùng \texttt{afplay} trên macOS, \texttt{paplay} hoặc \texttt{aplay} trên Linux, chạy nền bằng \texttt{posix\_spawn} nên không làm chậm vòng lặp. Không có trình phát nào thì game chạy im lặng.
+    \item \textbf{Hiệu ứng:} di chuyển, xoay, thả nhanh, khóa khối, xóa hàng, xóa 4 hàng, giữ khối, lên level, chọn menu, thua. Cùng một hiệu ứng không phát lại trong vòng 35~ms để giữ phím không bị dồn tiếng.
+    \item \textbf{Nhạc nền:} phát ở màn hình bắt đầu và khi chơi, tự phát lại khi hết bài, dừng khi tạm dừng hoặc thua, tắt hẳn khi thoát.
+    \item \textbf{Tắt tiếng:} phím \texttt{m} bật/tắt cả nhạc và hiệu ứng; khung bên hiện trạng thái bật hoặc tắt.
+\end{itemize}
