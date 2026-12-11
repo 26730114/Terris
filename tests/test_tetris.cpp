@@ -116,9 +116,9 @@ int main() {
 
     // TC-07: Level progression and drop tick speed scaling
     assert(calcLevel(0) == 1);
-    assert(calcLevel(9) == 1);
-    assert(calcLevel(10) == 2);
-    assert(calcLevel(25) == 3);
+    assert(calcLevel(1) == 2);
+    assert(calcLevel(9) == 10);
+    assert(calcLevel(25) == 26);
     assert(getDropTicks(1) == 10);
     assert(getDropTicks(5) == 6);
     assert(getDropTicks(9) == 2);

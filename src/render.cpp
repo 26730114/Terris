@@ -278,7 +278,7 @@ void drawHelp() {
     lines.push_back("");
     centered(lines, "Fill a row to clear it.", fg(LABEL));
     centered(lines, "1/2/3/4 rows: 100/300/500/800 x level.", fg(LABEL));
-    centered(lines, "Every 10 rows the level and speed go up.", fg(LABEL));
+    centered(lines, "Every cleared row raises the level and speed.", fg(LABEL));
     lines.push_back("");
     centered(lines, "Press any key to go back", fg(240));
     present(lines);

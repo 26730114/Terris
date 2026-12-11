@@ -38,7 +38,7 @@ In menus, use `↑` and `↓` to choose and `Enter` to confirm.
 ## Rules
 
 - Clearing 1, 2, 3 or 4 rows at once gives 100, 300, 500 or 800 points, times the level.
-- Every 10 cleared rows the level goes up and pieces fall faster.
+- Every cleared row raises the level by one and pieces fall faster.
 - Pieces come in shuffled sets of all 7 shapes, so each shape appears once every 7 pieces.
 - The game ends when a new piece has no room at the top. The high score is saved in `highscore.txt`.
 

@@ -76,7 +76,7 @@ Logic lõi nằm trong hai module: \texttt{src/board} giữ bảng và khối, \
     \item \texttt{lockPiece()} ghi khối vào bảng (\texttt{curType + 1}), rồi gọi \texttt{clearRows()}.
     \item \texttt{clearRows()} quét từ dưới lên. Hàng đầy bị xóa, các hàng trên dồn xuống một hàng, hàng trên cùng được làm trống. Hàm trả số hàng đã xóa, kể cả khi các hàng không liền nhau.
     \item Khi có hàng bị xóa, \texttt{lockPiece()} cộng \texttt{calcLineScore(số hàng, level)} vào \texttt{score}. Hàm này dùng bảng $0, 100, 300, 500, 800$ cho 0 đến 4 hàng, nhân với level; quá 4 hàng tính như 4.
-    \item \texttt{totalLines} cộng thêm số hàng vừa xóa; \texttt{level} $= 1 + \lfloor \texttt{totalLines} / 10 \rfloor$.
+    \item \texttt{totalLines} cộng thêm số hàng vừa xóa; \texttt{level} $= 1 + \texttt{totalLines}$.
     \item Tốc độ rơi: \texttt{getDropTicks(level)} $= 11 - \texttt{level}$, tối thiểu $2$. Mỗi nhịp dài 50~ms, nên level 1 rơi mỗi 500~ms và nhanh nhất là 100~ms.
     \item Điểm cao được ghi vào \texttt{highscore.txt} mỗi khi \texttt{score} vượt \texttt{highScore} (\texttt{updateHighScore}).
 \end{itemize}

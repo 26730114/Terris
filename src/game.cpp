@@ -50,7 +50,7 @@ void addDropScore(int cells, bool isHardDrop) {
 }
 
 int calcLevel(int lines) {
-    return 1 + lines / 10;
+    return 1 + lines;
 }
 
 int getDropTicks(int curLevel) {
