@@ -4,7 +4,7 @@
 - **Nhóm:** Nhóm 01 — Đề tài Game Tetris (C++, Terminal)
 - **Hạng mục báo cáo cuối:** `[E8-S3] Viết phần kiểm thử`
 - **Phụ trách chính:** Nguyễn Quang Nhân (`26730120`) · **Người phụ / Duyệt chéo:** Đoàn Bảo Duy (`26730098`), Trần Minh Mẫn (`26730114`)
-- **Phiên bản mã nguồn đối chiếu:** Nhánh `main` sau khi gộp các Pull Request `#1`–`#6` (ngày `07/12/2026`)
+- **Phiên bản mã nguồn đối chiếu:** Bản tích hợp `v1.0-rc` (mã nguồn tách module trong `src/`, ngày `11/12/2026`)
 
 ---
 
@@ -13,9 +13,9 @@
 Để đảm bảo chất lượng mã nguồn trong quá trình làm việc nhóm song song trên GitHub và theo dõi tiến độ minh bạch trên Trello, nhóm áp dụng kết hợp hai hình thức kiểm thử:
 
 1. **Kiểm thử tự động mức đơn vị và tích hợp (`tests/test_tetris.cpp`):**
-   - Bộ kiểm thử nhúng trực tiếp các hàm logic và quản lý trạng thái của `Tetris.cpp` thông qua kỹ thuật đổi tên điểm vào (`#define main tetris_main`), cho phép gọi và xác minh từng hàm (`initBoard`, `getCell`, `fits`, `rotate`, `dropDistance`, `lockPiece`, `calcLineScore`, `addDropScore`, `calcLevel`, `getDropTicks`, `spawn`, `resetGame`, `loadHighScore`, `saveHighScore`, `updateHighScore`) bằng các khẳng định `assert` mà không cần can thiệp vào mã nguồn sản phẩm.
+   - Bộ kiểm thử include các header `src/board.h`, `src/game.h` và liên kết với các module `src/*.o` (trừ `main.o`), cho phép gọi và xác minh từng hàm (`initBoard`, `getCell`, `fits`, `rotate`, `dropDistance`, `lockPiece`, `stepDown`, `hardDrop`, `hold`, `peekNext`, `calcLineScore`, `addDropScore`, `calcLevel`, `getDropTicks`, `spawn`, `resetGame`, `loadHighScore`, `saveHighScore`, `updateHighScore`) bằng các khẳng định `assert` mà không cần can thiệp vào mã nguồn sản phẩm. Lệnh chạy: `make test`, kết quả `ALL_TETRIS_TESTS_PASSED (19/19)`.
    - Đường dẫn tệp điểm cao `HIGHSCORE_FILE` được chuyển hướng sang tệp tạm `/tmp/terris_test_highscore.txt` và tự động dọn sạch khi kết thúc để quá trình chạy test hoàn toàn độc lập, lặp lại được và không sinh tệp phụ trong cây thư mục nguồn.
-   - Trình biên dịch sử dụng cờ cảnh báo nghiêm ngặt `g++ -Wall -Wextra -std=c++17` trên môi trường POSIX (macOS / Linux terminal).
+   - `Makefile` biên dịch với cờ cảnh báo nghiêm ngặt `-std=c++17 -Wall -Wextra` trên môi trường POSIX (macOS / Linux terminal).
 
 2. **Kiểm thử hộp đen theo danh mục yêu cầu và đối chiếu Trello (`tests/TEST_CASES.md`):**
    - Danh sách 18 ca kiểm thử (`TC-01` đến `TC-18`) được xây dựng bao phủ toàn bộ các chức năng **Bắt buộc** và **Nên có** đã cam kết tại Bảng 3.3 của Báo cáo Giai đoạn 1, đồng thời gắn mã thẻ Story tương ứng trên bảng Trello (`E3`, `E4`, `E5`, `E6`).
@@ -25,7 +25,7 @@
 
 ## 2. Danh sách ca kiểm thử và kết quả thực thi
 
-Bảng dưới đây tổng hợp toàn bộ 18 ca kiểm thử đã thiết lập và kết quả chạy kiểm chứng trên nhánh `main`:
+Bảng dưới đây tổng hợp toàn bộ 18 ca kiểm thử đã thiết lập và kết quả chạy kiểm chứng trên bản `v1.0-rc`:
 
 | Mã ca | Thẻ Trello | Chức năng kiểm thử | Điều kiện / Thao tác | Kết quả mong đợi | Kết quả thực tế trên `main` | Kết quả |
 |---|---|---|---|---|---|---|
@@ -38,22 +38,22 @@ Bảng dưới đây tổng hợp toàn bộ 18 ca kiểm thử đã thiết l�
 | `TC-07` | `E5-S2` | Tăng cấp độ mỗi 10 hàng và tốc độ rơi (`calcLevel`, `getDropTicks`) | Kiểm tra tại `0, 9, 10, 25` hàng và tốc độ rơi ở `level = 1, 5, 9, 15` | `level` đạt `1, 1, 2, 3`; số nhịp rơi giảm từ `10` xuống `6`, `2` và giữ sàn an toàn `2` ở level cao | Khớp hoàn toàn qua kiểm thử tự động | **Đạt** |
 | `TC-08` | `E5-S3` | Phát hiện điều kiện thua — Top out (`spawn`) | Lấp đầy 2 hàng đỉnh bảng (`y=0, 1`) rồi gọi `spawn()` | `spawn()` trả về `false`, bật cờ `gameOver = true` | Khớp hoàn toàn qua kiểm thử tự động | **Đạt** |
 | `TC-09` | `E5-S3` | Chơi lại và đặt lại toàn bộ trạng thái (`resetGame`) | Giả lập ván thua (`score=999, level=4, totalLines=35, gameOver=true`), gọi `resetGame()` | Bảng 10×20 về `0`, `score=0, level=1, totalLines=0, gameOver=false`, sinh khối mới hợp lệ | Khớp hoàn toàn qua kiểm thử tự động | **Đạt** |
-| `TC-10` | `E4-S3` | Ô Tiếp theo (`Next`) và ô Giữ (`Hold`) | Xem trước khối kế tiếp; nhấn phím `Hold` 2 lần trong cùng một lượt rơi | Hiển thị đúng khối sắp ra; chỉ cho phép đổi `Hold` tối đa 1 lần/lượt | Chưa có trên `main`; thẻ `[E4-S3]` (Duy phụ trách) đang ở trạng thái `Cần làm` trên Trello | **Không đạt** *(chờ tích hợp `E4-S3`)* |
+| `TC-10` | `E4-S3` | Ô Tiếp theo (`Next`) và ô Giữ (`Hold`) | Xem trước khối kế tiếp; nhấn phím `Hold` 2 lần trong cùng một lượt rơi | Hiển thị đúng khối sắp ra; chỉ cho phép đổi `Hold` tối đa 1 lần/lượt | Khớp hoàn toàn qua kiểm thử tự động: `hold()` lần 1 cất khối và lấy đúng khối `Next`, lần 2 trong cùng lượt bị bỏ qua, lượt sau đổi được; ô `NEXT`/`HOLD` hiển thị trên khung bên | **Đạt** |
 | `TC-11` | `E5-S4` | Lưu/đọc điểm cao bền vững và chịu lỗi tệp (`highscore.txt`) | Lưu điểm `1250`, thử điểm thấp hơn `400`; đọc tệp thiếu, tệp rỗng, chuỗi lỗi `"500abc"`, số âm `"-250"`, số tràn `"999999999999"` | Giữ kỷ lục `1250`; các tệp thiếu/rỗng/hỏng/âm trả về `0` không văng ngoại lệ; số tràn kẹp ở `2147483647` | Khớp hoàn toàn qua kiểm thử tự động (sau khi gộp PR `#4`) | **Đạt** |
 | `TC-12` | `E3-S1` | Khởi tạo bảng, truy vấn ô và 7 khối kèm mã màu (`initBoard`, `getCell`, `colors`) | Ghi/đọc ô hợp lệ và ngoài biên; gọi `initBoard()`; đếm số ô và đối chiếu 7 mã màu; khóa khối T (`curType=2`) | Ngoài bảng trả `-1`; mỗi khối đúng 4 ô, 7 mã màu phân biệt; ô khóa lưu `curType + 1` | Khớp hoàn toàn qua kiểm thử tự động (PR `#6`) | **Đạt** |
 | `TC-13` | `E3-S2` | Dịch tường (`wall kick`) và bất biến xoay khối O (`rotate`) | Xoay khối O tại `(4,4)`; xoay khối I đứng sát tường phải (`px=7`) và tường trái (`px=-2`) | Khối O không bị lệch vị trí; khối I tự dịch vào trong bảng (`px=6`, `px=0`) và xoay hợp lệ | Khớp hoàn toàn qua kiểm thử tự động (PR `#6`) | **Đạt** |
 | `TC-14` | `E3-S2` | Tính khoảng thả (`dropDistance`) | Đặt khối O tại đỉnh bảng trống, khi có vật cản ở hàng `10` và khi chạm sát vật cản (`py=8`) | Trả về lần lượt `18` (`H-2`), `8` và `0` | Khớp hoàn toàn qua kiểm thử tự động (PR `#6`) | **Đạt** |
 | `TC-15` | `E3-S3` | Giá trị trả về số hàng xóa và xóa hàng không liên tiếp (`lockPiece`) | Lấp đầy 2 hàng không liên tiếp (`H-1`, `H-3`), đặt ô lẻ ở `H-2`; khóa khối khi không có hàng đầy | Trả về `2`, xóa đúng 2 hàng đầy và dồn hàng lẻ xuống đúng 2 bậc; trả về `0` khi không xóa hàng | Khớp hoàn toàn qua kiểm thử tự động (PR `#6`) | **Đạt** |
-| `TC-16` | `E3-S4` | Bộ sinh khối túi 7 (`7-bag`) | Sinh liên tiếp 14 khối và thống kê phân bố 7 hình Tetromino | Mỗi túi 7 khối liên tiếp có đủ `I, O, T, S, Z, J, L` không trùng lặp | Hiện `spawn()` dùng `rand() % 7`; thẻ `[E3-S4]` (Bình phụ trách) đang ở `Cần làm` trên Trello | **Không đạt** *(chờ tích hợp `E3-S4`)* |
-| `TC-17` | `E4-S1`, `E4-S2`, `E4-S4` | Nhận phím không chặn, vẽ màu ANSI, khối bóng (`Ghost`) & phím `Hard drop` | Điều khiển phím trực tiếp không cần `Enter`, thoát game khôi phục terminal; kiểm tra vẽ 7 màu ANSI, bóng khối và phím `Space` | Phím phản hồi tức thì, terminal về `stty sane`; hiển thị đủ 7 màu ANSI, khối bóng và thả nhanh | Đã đạt nhận phím không chặn (`a/d/w/s/r/q`), HUD và khôi phục `stty sane`; vẽ màu ANSI, Ghost và phím `Space` chờ `[E4-S2]`, `[E4-S4]` (`Cần làm`) | **Không đạt** *(mới đạt khung `E4-S1`)* |
-| `TC-18` | `E6-S1`, `E6-S2`, `E6-S3` | Màn hình bắt đầu, hướng dẫn, tạm dừng và kết thúc | Mở menu bắt đầu/hướng dẫn, bấm phím tạm dừng khi đang chơi và kiểm tra màn hình kết thúc | Điều hướng được menu; tạm dừng giữ nguyên vị trí khối; màn hình kết thúc hiển thị đủ thông số và cho chơi lại | Đã hiển thị thông báo `Game Over` kèm `Score`, `High Score` và phím `R/Q`; menu bắt đầu và tạm dừng chờ Epic `E6` (`Cần làm`) | **Không đạt** *(chờ tích hợp `E6`)* |
+| `TC-16` | `E3-S4` | Bộ sinh khối túi 7 (`7-bag`) | Sinh liên tiếp 14 khối và thống kê phân bố 7 hình Tetromino | Mỗi túi 7 khối liên tiếp có đủ `I, O, T, S, Z, J, L` không trùng lặp | Khớp hoàn toàn qua kiểm thử tự động: 3 túi liên tiếp mỗi túi đủ 7 loại, `peekNext()` trả đúng khối sẽ ra, `resetGame()` bắt đầu túi mới (PR `#11`) | **Đạt** |
+| `TC-17` | `E4-S1`, `E4-S2`, `E4-S4` | Nhận phím không chặn, vẽ màu ANSI, khối bóng (`Ghost`) & phím `Hard drop` | Điều khiển phím trực tiếp không cần `Enter`, thoát game khôi phục terminal; kiểm tra vẽ 7 màu ANSI, bóng khối và phím `Space` | Phím phản hồi tức thì, terminal về `stty sane`; hiển thị đủ 7 màu ANSI, khối bóng và thả nhanh | Chơi thử qua pseudo-terminal: phím phản hồi ngay nhờ termios, thoát bằng `q`/Ctrl-C trả terminal về như cũ; 7 màu 256-color, vẽ đè không nhấp nháy; khối bóng đúng vị trí; `Space` thả, khóa ngay và cộng `+2/ô` (tự động) | **Đạt** |
+| `TC-18` | `E6-S1`, `E6-S2`, `E6-S3` | Màn hình bắt đầu, hướng dẫn, tạm dừng và kết thúc | Mở menu bắt đầu/hướng dẫn, bấm phím tạm dừng khi đang chơi và kiểm tra màn hình kết thúc | Điều hướng được menu; tạm dừng giữ nguyên vị trí khối; màn hình kết thúc hiển thị đủ thông số và cho chơi lại | Chơi thử qua pseudo-terminal: menu Play/How to play/Quit chọn bằng mũi tên + `Enter`; `p`/`Esc` tạm dừng, khối không rơi, Resume tiếp tục đúng trạng thái; Game Over có Play again/Quit dùng `resetGame()` | **Đạt** |
 
-### Thống kê tổng hợp kết quả kiểm thử (đối chiếu Trello ngày `07/12/2026`)
+### Thống kê tổng hợp kết quả kiểm thử (đối chiếu Trello ngày `11/12/2026`)
 
 | Nhóm đánh giá | Số lượng ca | Tỷ lệ | Đối chiếu trạng thái Trello |
 |---|---:|---:|---|
-| **Đạt (`TC-01`–`TC-09`, `TC-11`–`TC-15`)** | 14 | 77,8% | 100% các chức năng thuộc `[E3-S1]`–`[E3-S3]` (PR `#6`), Epic `E5` (PR `#1`–`#4`) và bộ test `[E7-S1]` (PR `#5`) đều vượt qua kiểm thử tự động (`14/14`), không có lỗi mở. |
-| **Không đạt do chờ tích hợp (`TC-10`, `TC-16`–`TC-18`)** | 4 | 22,2% | Khớp chính xác các thẻ đang ở cột `Cần làm` của Giai đoạn 2 trên Trello (`[E3-S4]`, `[E4-S2]`–`[E4-S4]`, `[E6-S1]`–`[E6-S3]`) trước mốc gộp `v1.0-rc` (`[E2-S4]`). |
+| **Đạt (`TC-01`–`TC-18`)** | 18 | 100% | Toàn bộ chức năng thuộc Epic `E3`, `E4`, `E5`, `E6` đã gộp vào bản `v1.0-rc`; bộ test tự động đạt `19/19` khẳng định, không có lỗi mở. |
+| **Không đạt do chờ tích hợp** | 0 | 0,0% | Không còn thẻ chức năng nào ở cột `Cần làm`. |
 | **Không đạt do lỗi hồi quy trên mã đã gộp** | 0 | 0,0% | Không phát sinh lỗi biên dịch hoặc sai lệch logic trên nhánh `main`. |
 
 ---
@@ -71,9 +71,9 @@ Trong quá trình phát triển song song nhiều nhánh tính năng và chạy 
 
 ---
 
-## 4. Kế hoạch kiểm thử hồi quy cho bản `v1.0-rc`
+## 4. Kế hoạch kiểm thử còn lại
 
-Khi các thành viên hoàn tất và gộp các nhánh còn lại của `E3` (`[E3-S4]` 7-bag), `E4` (Duy) và `E6` (Vân Anh) vào bản tích hợp `v1.0-rc` (`[E2-S4]`, hạn `20/12/2026`), nhóm kiểm thử (Nhân chính, Duy phụ chạy chéo trên máy thứ hai theo Mục 1.1 Hợp đồng nhóm) sẽ thực hiện:
+Các ca `TC-10` và `TC-16` đã được tự động hóa trong `tests/test_tetris.cpp`; `TC-17` và `TC-18` đã chạy thử trên bản `v1.0-rc`. Phần còn lại trước ngày đóng gói báo cáo cuối (`25/12`–`27/12/2026`):
 
-1. Mở rộng `tests/test_tetris.cpp` để tự động hóa `TC-10` (ràng buộc `Hold` 1 lần/lượt và đặt lại `Hold` trong `resetGame()`) cùng `TC-16` (kiểm chứng tính chất hoán vị đủ 7 khối của `7-bag`).
-2. Chạy kiểm thử tương tác trên 2 kích thước terminal khác nhau cho `TC-17` và `TC-18`, ghi nhận phiếu lỗi (nếu có) lên Trello để xử lý trong `[E7-S2]`, `[E7-S3]`, `[E7-S4]` trước ngày đóng gói báo cáo cuối (`25/12`–`27/12/2026`).
+1. Nhờ 2–3 người ngoài nhóm chơi thử bản `v1.0-rc`, ghi nhận góp ý và lỗi lên Trello để xử lý trong `[E7-S4]`.
+2. Chạy lại `make test` sau mỗi lần sửa lỗi để bảo đảm không có lỗi hồi quy.
