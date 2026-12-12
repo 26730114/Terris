@@ -1,7 +1,7 @@
 CXX = g++
 PYTHON ?= python3
 CXXFLAGS = -std=c++17 -Wall -Wextra
-OBJ = src/board.o src/game.o src/input.o src/render.o src/sound.o
+OBJ = src/blocks.o src/board.o src/game.o src/input.o src/render.o src/sound.o
 
 tetris: $(OBJ) src/main.o
 	$(CXX) $(CXXFLAGS) $^ -o $@
