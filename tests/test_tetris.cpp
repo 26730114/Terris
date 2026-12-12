@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <cstdlib>
 #include <unistd.h>
 
@@ -182,6 +183,15 @@ int main() {
 
     writeTextFile(tmpHighScore, "999999999999\n");
     assert(loadHighScore(tmpHighScore) == 2147483647); // clamp to INT_MAX
+
+    writeTextFile(tmpHighScore, "500 600\n");
+    assert(loadHighScore(tmpHighScore) == 0); // multiple values -> invalid
+
+    writeTextFile(tmpHighScore, "9999999999999999999999999999999\n");
+    assert(loadHighScore(tmpHighScore) == std::numeric_limits<int>::max());
+
+    writeTextFile(tmpHighScore, "  +500  \n");
+    assert(loadHighScore(tmpHighScore) == 500);
 
     // TC-12: Board helpers and 7 tetromino definitions + colors
     resetGame();
