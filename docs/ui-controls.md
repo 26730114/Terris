@@ -44,7 +44,7 @@ stateDiagram-v2
 |---|---|---|
 | `START` | Tên game cỡ lớn, menu Play / How to play / Quit, điểm cao | `↑` `↓` chọn, `Enter` hoặc `Space` xác nhận |
 | `HELP` | Bảng phím, luật tính điểm, tốc độ theo level | Phím bất kỳ để quay lại |
-| `PLAY` | Bảng chơi, khối bóng, khung bên SCORE, LEVEL, LINES, HIGH SCORE, NEXT, HOLD | Xem bảng phím ở mục 4 |
+| `PLAY` | Bảng chơi, khối bóng, khung bên SCORE, LEVEL, LINES, HIGH SCORE, NEXT, HOLD | Xem bảng phím ở mục 5 |
 | `PAUSE` | Bảng chơi giữ nguyên, hộp PAUSED với Resume / Restart / Quit | Khối không rơi khi tạm dừng; nhạc nền dừng |
 | `OVER` | Hộp GAME OVER, dòng "New high score!" nếu phá kỷ lục, Play again / Quit | Chỉ `Enter` hoặc `r` mới bắt đầu ván mới, để lỡ tay bấm `Space` không mở ván ngay |
 
@@ -54,7 +54,19 @@ Chơi lại từ màn hình tạm dừng và kết thúc đều gọi `resetGame
 
 ![Màn hình hướng dẫn](images/help.png)
 
-## 3. Nhận phím
+## 3. Luật chơi
+
+Mục tiêu là xếp các khối rơi xuống để lấp kín hàng ngang, đồng thời tránh để chồng gạch chạm đến đỉnh bảng. Bảng chơi có 10 cột và 20 hàng; game có bảy loại khối. Khối mới xuất hiện ở phía trên, tự rơi theo thời gian và dừng khi chạm đáy hoặc một khối đã khóa. Người chơi có thể di chuyển, xoay khối trước khi nó khóa. Sau khi khóa, các hàng được lấp kín sẽ bị xóa và phần gạch phía trên dồn xuống.
+
+- **Điểm xóa hàng:** xóa đồng thời 1, 2, 3 hoặc 4 hàng lần lượt được 100, 300, 500 hoặc 800 điểm, nhân với level tại thời điểm xóa. Thả chậm được `+1` điểm mỗi ô đi xuống; thả nhanh được `+2` điểm mỗi ô.
+- **Level và tốc độ:** level bắt đầu từ 1 và tăng thêm 1 sau mỗi hàng được xóa. Khối tự rơi nhanh hơn theo level: ở level 1 là mỗi 500 ms; tốc độ đạt mức tối đa 100 ms mỗi hàng từ level 9 trở đi.
+- **Thứ tự khối:** các khối được rút từ túi đã xáo trộn gồm đủ bảy loại. Vì vậy, mỗi nhóm bảy khối có đủ cả bảy loại, nhưng thứ tự trong nhóm là ngẫu nhiên.
+- **Giữ khối:** có thể cất khối hiện tại hoặc đổi nó với khối đang giữ. Mỗi khối đang rơi chỉ được dùng chức năng này một lần; lượt dùng lại bắt đầu khi khối kế tiếp xuất hiện.
+- **Kết thúc ván:** ván kết thúc khi khối mới không thể xuất hiện ở đầu bảng. Điểm cao được lưu trong `highscore.txt`.
+
+Các phím di chuyển, xoay, rơi và giữ khối được liệt kê trong bảng điều khiển bên dưới.
+
+## 4. Nhận phím
 
 Phần nhận phím nằm trong `src/input.cpp`.
 
@@ -62,7 +74,7 @@ Phần nhận phím nằm trong `src/input.cpp`.
 - **Phím mũi tên:** chuỗi `ESC [ A/B/C/D` (hoặc `ESC O ...`) được đổi thành lên, xuống, phải, trái. `ESC` đứng một mình là phím Esc. `Enter` nhận cả `\r` và `\n`. Chữ hoa được đổi thành chữ thường.
 - **Trả lại terminal:** `stopInput()` khôi phục cài đặt termios cũ, hiện lại con trỏ và rời màn hình phụ. Hàm này được đăng ký với `atexit`, và được gọi trong bộ xử lý tín hiệu `SIGINT`, `SIGTERM`, `SIGHUP`, nên thoát bằng `q` hay Ctrl-C đều trả terminal về như cũ.
 
-## 4. Bảng phím
+## 5. Bảng phím
 
 | Phím | Tác dụng |
 |---|---|
@@ -77,7 +89,7 @@ Phần nhận phím nằm trong `src/input.cpp`.
 | `r` | Chơi lại |
 | `q` | Thoát |
 
-## 5. Vẽ màn hình không nhấp nháy
+## 6. Vẽ màn hình không nhấp nháy
 
 Phần vẽ nằm trong `src/render.cpp`.
 
@@ -87,7 +99,7 @@ Phần vẽ nằm trong `src/render.cpp`.
 - **Căn giữa:** khung 44 × 23 ký tự được căn giữa theo kích thước terminal đọc bằng `ioctl(TIOCGWINSZ)`.
 - **Terminal quá nhỏ:** nếu cửa sổ nhỏ hơn 44 × 23, game hiện "Terminal too small" kèm kích thước cần và kích thước hiện tại. Khi người chơi kéo to cửa sổ, game tự vẽ lại.
 
-## 6. Bảng chơi và khung bên
+## 7. Bảng chơi và khung bên
 
 - **Màu:** dùng bảng 256 màu. Mỗi khối một màu: I xanh lơ, O vàng, T tím, S xanh lá, Z đỏ, J xanh dương, L cam. Mỗi ô có một vạch sáng phía trên (`▔`) để các ô cạnh nhau vẫn tách bạch.
 - **Ô trống:** nền xám đậm với chấm mờ làm lưới.
@@ -103,7 +115,7 @@ Phần vẽ nằm trong `src/render.cpp`.
 
 Các ảnh trên được dựng lại từ chính dữ liệu game ghi ra terminal khi chạy thật, không vẽ tay.
 
-## 7. Âm thanh
+## 8. Âm thanh
 
 Phần âm thanh nằm trong `src/sound.cpp`.
 
