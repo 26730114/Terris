@@ -103,6 +103,16 @@ int main() {
     assert(totalLines == 4);
     assert(score == 800);
 
+    // Scoring uses the current level before the line clear advances it.
+    resetGame();
+    level = 3;
+    totalLines = 2;
+    for (int x = 0; x < W; ++x) board[H - 1][x] = 1;
+    loadPiece(1);
+    assert(lockPiece() == 1);
+    assert(score == 300);
+    assert(level == 4 && totalLines == 3);
+
     // TC-05: Line clear scoring table
     assert(calcLineScore(-1, 1) == 0);
     assert(calcLineScore(0, 2) == 0);
