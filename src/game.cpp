@@ -1,6 +1,7 @@
 #include "game.h"
 #include "board.h"
 #include <fstream>
+#include <limits>
 #include <string>
 using namespace std;
 
@@ -13,15 +14,19 @@ int loadHighScore(const char* path) {
     if (!fin.is_open()) return 0;
     string token;
     if (!(fin >> token)) return 0;
-    try {
-        size_t idx = 0;
-        long long val = stoll(token, &idx);
-        if (idx != token.size() || val < 0) return 0;
-        if (val > 2147483647LL) return 2147483647;
-        return static_cast<int>(val);
-    } catch (...) {
-        return 0;
+    string extra;
+    if (fin >> extra) return 0;
+    const auto limit = std::numeric_limits<int>::max();
+    int value = 0;
+    size_t i = token[0] == '+' ? 1 : 0;
+    if (i == token.size()) return 0;
+    for (; i < token.size(); ++i) {
+        if (token[i] < '0' || token[i] > '9') return 0;
+        const int digit = token[i] - '0';
+        if (value > (limit - digit) / 10) value = limit;
+        else value = value * 10 + digit;
     }
+    return value;
 }
 
 void saveHighScore(int value, const char* path) {
