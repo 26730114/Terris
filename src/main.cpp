@@ -6,8 +6,8 @@
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
-#include <cstring>
 #include <cstdio>
+#include <cstring>
 #include <unistd.h>
 
 enum Screen { START, HELP, PLAY, PAUSE, OVER };
@@ -137,6 +137,7 @@ int main() {
                 }
                 checkOver();
             } else if (screen == HELP) {
+                if (k == 'q') quitGame();
                 screen = START;
                 sel = 1;
                 playSfx(SFX_SELECT);
