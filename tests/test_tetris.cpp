@@ -2,6 +2,8 @@
 #include <cstdio>
 #include <fstream>
 #include <iostream>
+#include <cstdlib>
+#include <unistd.h>
 
 #include "../src/board.h"
 #include "../src/game.h"
@@ -25,9 +27,14 @@ static void writeTextFile(const char* path, const char* content) {
 }
 
 int main() {
-    const char* tmpHighScore = "/tmp/terris_test_highscore.txt";
+    char tmpHighScore[] = "/tmp/terris_test_highscore.XXXXXX";
+    const int fd = mkstemp(tmpHighScore);
+    if (fd < 0) {
+        std::perror("mkstemp");
+        return 1;
+    }
+    close(fd);
     HIGHSCORE_FILE = tmpHighScore;
-    std::remove(tmpHighScore);
     highScore = 0;
 
     // TC-01: Boundary and collision checks in fits()
