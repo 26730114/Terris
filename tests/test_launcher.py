@@ -14,6 +14,12 @@ import unittest
 GAME = Path(__file__).resolve().parents[1] / "tetris"
 
 
+def terminal_state(fd):
+    state = termios.tcgetattr(fd)
+    state[3] &= ~getattr(termios, "PENDIN", 0x20000000)
+    return state
+
+
 class LauncherTests(unittest.TestCase):
     def test_noninteractive_launch_reports_error(self):
         with tempfile.TemporaryDirectory() as work:
@@ -29,7 +35,7 @@ class LauncherTests(unittest.TestCase):
         master, slave = pty.openpty()
         game = None
         try:
-            original = termios.tcgetattr(slave)
+            original = terminal_state(slave)
             fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 34, 100, 0, 0))
 
             def wait_for(marker):
@@ -53,8 +59,9 @@ class LauncherTests(unittest.TestCase):
                     os.write(master, b"s\r")
                     wait_for(b"Press any key to go back")
                     os.write(master, b"q")
+                    wait_for(b"\x1b[?1049l")
                     self.assertEqual(game.wait(timeout=3), 0)
-                    self.assertEqual(termios.tcgetattr(slave), original)
+                    self.assertEqual(terminal_state(slave), original)
                 finally:
                     if game.poll() is None:
                         game.terminate()

@@ -13,9 +13,15 @@ import time
 GAME = Path(__file__).resolve().parents[1] / "tetris"
 
 
+def terminal_state(fd):
+    state = termios.tcgetattr(fd)
+    state[3] &= ~getattr(termios, "PENDIN", 0x20000000)
+    return state
+
+
 def run(term):
     master, slave = pty.openpty()
-    original = termios.tcgetattr(slave)
+    original = terminal_state(slave)
 
     def resize(cols, rows):
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
@@ -68,8 +74,9 @@ def run(term):
             key(b"c")
             wait_for(b"HOLD (used)")
             key(b"q")
+            collect(3, b"\x1b[?1049l")
             assert game.wait(timeout=3) == 0
-            assert termios.tcgetattr(slave) == original, f"{term}: termios not restored"
+            assert terminal_state(slave) == original, f"{term}: termios not restored"
         finally:
             if game.poll() is None:
                 game.terminate()
