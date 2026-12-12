@@ -7,6 +7,7 @@
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
+#include <cstdio>
 #include <unistd.h>
 
 enum Screen { START, HELP, PLAY, PAUSE, OVER };
@@ -43,6 +44,10 @@ static void afterLock(int cleared, int oldLevel) {
 }
 
 int main() {
+    if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
+        std::fputs("Terris needs an interactive terminal.\n", stderr);
+        return EXIT_FAILURE;
+    }
     srand(getpid());
     highScore = loadHighScore();
     initSound();
