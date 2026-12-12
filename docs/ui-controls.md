@@ -1,8 +1,43 @@
-# Giao diện và điều khiển [E8-S2]
+# Giao diện và điều khiển [E1-S4]
 
 Phần giao diện và điều khiển của báo cáo cuối. Bản LaTeX để ghép vào Overleaf: [`ui-controls.tex`](./ui-controls.tex).
 
-Game chạy hoàn toàn trong terminal. Vòng lặp chính đọc phím mỗi 8 ms, cho khối rơi theo thời gian thực và chỉ vẽ lại khi có thay đổi. Màn hình được vẽ đè tại chỗ nên không nhấp nháy. Có 5 màn hình: bắt đầu, hướng dẫn, đang chơi, tạm dừng và kết thúc. Nhạc nền và hiệu ứng âm thanh được tạo ngay khi game khởi động.
+Game chạy hoàn toàn trong terminal. Vòng lặp chính đọc phím mỗi 8 ms, cho khối rơi theo thời gian thực và chỉ vẽ lại khi có thay đổi. Màn hình được vẽ đè tại chỗ nên không nhấp nháy. Có 5 màn hình: bắt đầu, hướng dẫn, đang chơi, tạm dừng và kết thúc. Nếu tìm thấy trình phát âm thanh phù hợp, game tạo nhạc nền và hiệu ứng khi khởi động.
+
+## Hướng dẫn nhanh cho người chơi
+
+### Chuẩn bị và khởi động
+
+- Game hiện hỗ trợ macOS/Linux, cần `g++` hỗ trợ C++17 và `make`. Trên Windows, có thể chạy trong môi trường Linux như WSL; chương trình dùng API terminal POSIX nên không chạy trực tiếp bằng Command Prompt.
+- Dùng terminal hỗ trợ ANSI 256 màu, tối thiểu 44 cột × 23 hàng. Nếu cửa sổ nhỏ hơn, hãy phóng to cho đến khi bảng chơi xuất hiện.
+- Từ thư mục gốc của dự án, biên dịch và chạy:
+
+  ```sh
+  make
+  ./tetris
+  ```
+
+- Âm thanh là tùy chọn: macOS dùng `afplay`; Linux dùng `paplay` hoặc `aplay`. Không có trình phát phù hợp thì game vẫn chơi được nhưng không có âm thanh.
+
+### Bắt đầu và chơi một ván
+
+1. Ở menu đầu, dùng `↑`/`↓` (hoặc `w`/`s`) để chọn **Play**, rồi nhấn `Enter` hoặc `Space`. Chọn **How to play** để xem bảng phím trong game; nhấn phím bất kỳ để quay lại.
+2. Điều khiển khối rơi để lấp kín hàng ngang. Mỗi hàng đầy sẽ bị xóa; tránh để các khối chồng lên đến đỉnh bảng [1].
+3. Dùng **Hold** (`c`) để cất khối hoặc đổi với khối đang giữ. Mỗi khối chỉ được Hold một lần; quyền Hold được làm mới khi khối tiếp theo xuất hiện.
+4. Muốn dừng tạm thời, nhấn `p` hoặc `Esc`. Chọn **Resume** để tiếp tục ván hiện tại, **Restart** để bắt đầu ván mới, hoặc **Quit** để thoát.
+5. Khi xuất hiện **GAME OVER**, chọn **Play again** hoặc nhấn `Enter`/`r` để chơi lại. `Space` không xác nhận menu này nhằm tránh khởi động ván ngoài ý muốn. Điểm cao được lưu vào `highscore.txt` trong thư mục chạy game.
+
+### Điểm và tốc độ
+
+Các thuật ngữ điểm xóa hàng và điểm rơi được đối chiếu với tài liệu tham khảo [1][2]; các con số dưới đây là quy tắc riêng của Terris.
+
+| Thao tác | Điểm |
+|---|---:|
+| Xóa 1 / 2 / 3 / 4 hàng cùng lúc | 100 / 300 / 500 / 800 × level |
+| Rơi chậm bằng `↓` hoặc `s` | +1 mỗi ô đi xuống |
+| Thả nhanh bằng `Space` | +2 mỗi ô đi xuống |
+
+Level bắt đầu từ 1 và tăng một cấp cho mỗi hàng đã xóa. Khối tự rơi mỗi 500 ms ở level 1; tốc độ tăng dần đến mức tối đa 100 ms mỗi hàng từ level 9. Đây là quy tắc riêng của Terris; các trò chơi Tetris khác có thể dùng cách tính điểm hoặc tăng level khác nhau.
 
 ## 1. Vòng lặp game
 
@@ -82,11 +117,11 @@ Phần nhận phím nằm trong `src/input.cpp`.
 | `→` / `d` | Sang phải |
 | `↑` / `w` / `x` | Xoay |
 | `↓` / `s` | Rơi chậm, +1 điểm mỗi hàng |
-| `Space` | Thả nhanh, +2 điểm mỗi hàng, khóa ngay |
+| `Space` trong ván | Thả nhanh, +2 điểm mỗi hàng, khóa ngay |
 | `c` | Giữ khối, mỗi khối một lần |
 | `p` / `Esc` | Tạm dừng |
 | `m` | Bật/tắt nhạc và âm thanh |
-| `r` | Chơi lại |
+| `r` | Chơi lại khi đang chơi hoặc ở màn hình kết thúc |
 | `q` | Thoát |
 
 ## 6. Vẽ màn hình không nhấp nháy
@@ -119,8 +154,14 @@ Các ảnh trên được dựng lại từ chính dữ liệu game ghi ra termi
 
 Phần âm thanh nằm trong `src/sound.cpp`.
 
-- **Tạo âm thanh khi khởi động:** game tự tổng hợp nhạc nền (vòng lặp khoảng 24 giây) và 10 hiệu ứng thành tệp WAV (22050 Hz, 16-bit, mono) trong thư mục tạm `terris-sounds-<uid>`. Mã nguồn không kèm tệp âm thanh nào.
+- **Tạo âm thanh khi khởi động:** nếu tìm thấy trình phát được hỗ trợ, game tự tổng hợp nhạc nền (vòng lặp khoảng 24 giây) và 10 hiệu ứng thành tệp WAV (22050 Hz, 16-bit, mono) trong thư mục tạm `terris-sounds-<uid>`. Mã nguồn không kèm tệp âm thanh nào.
 - **Phát âm thanh:** dùng `afplay` trên macOS, `paplay` hoặc `aplay` trên Linux, chạy nền bằng `posix_spawn` nên không làm chậm vòng lặp. Không có trình phát nào thì game chạy im lặng.
 - **Hiệu ứng:** di chuyển, xoay, thả nhanh, khóa khối, xóa hàng, xóa 4 hàng, giữ khối, lên level, chọn menu, thua. Cùng một hiệu ứng không phát lại trong vòng 35 ms để giữ phím không bị dồn tiếng.
 - **Nhạc nền:** phát ở màn hình bắt đầu và khi chơi, tự phát lại khi hết bài, dừng khi tạm dừng hoặc thua, tắt hẳn khi thoát.
 - **Tắt tiếng:** phím `m` bật/tắt cả nhạc và hiệu ứng, khung bên hiện `♪ on` hoặc `♪ off`.
+
+## Tài liệu tham khảo và căn cứ
+
+- [1] TetrisWiki, [“Tetris Guideline”](https://tetris.wiki/Tetris_Guideline), tham khảo mục tiêu trò chơi và thuật ngữ điều khiển; truy cập ngày 12/12/2026.
+- [2] TetrisWiki, [“Scoring”](https://tetris.wiki/Scoring), tham khảo cách gọi điểm xóa hàng và điểm rơi; truy cập ngày 12/12/2026. Bảng điểm và quy tắc level nêu trong tài liệu này được đối chiếu với cài đặt riêng của Terris, không khẳng định mọi phiên bản Tetris đều áp dụng giống nhau.
+- Các phím, menu, điểm, tốc độ và cách lưu điểm cao của Terris được đối chiếu trực tiếp với `README.md`, `src/main.cpp`, `src/game.cpp`, `src/board.cpp` và `src/render.cpp`.
