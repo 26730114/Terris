@@ -139,6 +139,19 @@ int main() {
             board[y][x] = 1;
     assert(!spawn());
 
+    // Locking at the bottom must end the game when the next spawn is blocked.
+    resetGame();
+    initBoard();
+    for (int x = 0; x < W; ++x) {
+        // Leave a gap so these rows will not be cleared by lockPiece().
+        if (x != 0) board[0][x] = board[1][x] = 1;
+    }
+    loadPiece(1);
+    px = 4;
+    py = H - 2;
+    assert(stepDown() == 0);
+    assert(gameOver);
+
     // TC-09: Full state reset via resetGame()
     score = 999;
     level = 4;
