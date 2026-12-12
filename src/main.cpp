@@ -6,6 +6,7 @@
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
+#include <cstdio>
 #include <cstring>
 #include <unistd.h>
 
@@ -43,6 +44,10 @@ static void afterLock(int cleared, int oldLevel) {
 }
 
 int main() {
+    if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
+        std::fputs("Terris needs an interactive terminal.\n", stderr);
+        return EXIT_FAILURE;
+    }
     srand(getpid());
     highScore = loadHighScore();
     initSound();
@@ -132,6 +137,7 @@ int main() {
                 }
                 checkOver();
             } else if (screen == HELP) {
+                if (k == 'q') quitGame();
                 screen = START;
                 sel = 1;
                 playSfx(SFX_SELECT);

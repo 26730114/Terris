@@ -2,6 +2,9 @@
 #include <cstdio>
 #include <fstream>
 #include <iostream>
+#include <limits>
+#include <cstdlib>
+#include <unistd.h>
 
 #include "../src/board.h"
 #include "../src/game.h"
@@ -25,9 +28,14 @@ static void writeTextFile(const char* path, const char* content) {
 }
 
 int main() {
-    const char* tmpHighScore = "/tmp/terris_test_highscore.txt";
+    char tmpHighScore[] = "/tmp/terris_test_highscore.XXXXXX";
+    const int fd = mkstemp(tmpHighScore);
+    if (fd < 0) {
+        std::perror("mkstemp");
+        return 1;
+    }
+    close(fd);
     HIGHSCORE_FILE = tmpHighScore;
-    std::remove(tmpHighScore);
     highScore = 0;
 
     // TC-01: Boundary and collision checks in fits()
@@ -95,6 +103,16 @@ int main() {
     assert(totalLines == 4);
     assert(score == 800);
 
+    // Scoring uses the current level before the line clear advances it.
+    resetGame();
+    level = 3;
+    totalLines = 2;
+    for (int x = 0; x < W; ++x) board[H - 1][x] = 1;
+    loadPiece(1);
+    assert(lockPiece() == 1);
+    assert(score == 300);
+    assert(level == 4 && totalLines == 3);
+
     // TC-05: Line clear scoring table
     assert(calcLineScore(-1, 1) == 0);
     assert(calcLineScore(0, 2) == 0);
@@ -130,6 +148,19 @@ int main() {
         for (int x = 0; x < W; x++)
             board[y][x] = 1;
     assert(!spawn());
+
+    // Locking at the bottom must end the game when the next spawn is blocked.
+    resetGame();
+    initBoard();
+    for (int x = 0; x < W; ++x) {
+        // Leave a gap so these rows will not be cleared by lockPiece().
+        if (x != 0) board[0][x] = board[1][x] = 1;
+    }
+    loadPiece(1);
+    px = 4;
+    py = H - 2;
+    assert(stepDown() == 0);
+    assert(gameOver);
 
     // TC-09: Full state reset via resetGame()
     score = 999;
@@ -175,6 +206,15 @@ int main() {
 
     writeTextFile(tmpHighScore, "999999999999\n");
     assert(loadHighScore(tmpHighScore) == 2147483647); // clamp to INT_MAX
+
+    writeTextFile(tmpHighScore, "500 600\n");
+    assert(loadHighScore(tmpHighScore) == 0); // multiple values -> invalid
+
+    writeTextFile(tmpHighScore, "9999999999999999999999999999999\n");
+    assert(loadHighScore(tmpHighScore) == std::numeric_limits<int>::max());
+
+    writeTextFile(tmpHighScore, "  +500  \n");
+    assert(loadHighScore(tmpHighScore) == 500);
 
     // TC-12: Board helpers and 7 tetromino definitions + colors
     resetGame();
