@@ -40,8 +40,7 @@ void OBlock::rotate() {
 IBlock::IBlock() : Block(0) {}
 
 int IBlock::size() const {
-    // TODO(Bình, E3-S5): khối I xoay trong khung 4 x 4
-    return Block::size();
+    return 4;
 }
 
 Block* makeBlock(int type) {
