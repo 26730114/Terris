@@ -112,23 +112,24 @@ string boardRow(int y, bool showPiece, int ghostY) {
 }
 
 string miniRow(int type, int row, bool dim) {
+    // TODO(Vân Anh, E6-S5): vẽ ô NEXT và HOLD bằng Block::cell thay cho shapes[type]
     if (type < 0) return "";
-    Block b(type);                       
-    int top = 0;                        
+    int top = 0;
     while (top < 3) {
         bool any = false;
-        for (int j = 0; j < 4; j++) if (b.cell(top, j)) any = true;
+        for (int j = 0; j < 4; j++) if (shapes[type][top][j]) any = true;
         if (any) break;
         top++;
     }
     int r = top + row;
     string s = "  ";
     for (int j = 0; j < 4; j++) {
-        if (b.cell(r, j)) s += (dim ? bg(240) + fg(245) + "▔▔" + RESET : solid(type));
+        if (r < 4 && shapes[type][r][j]) s += (dim ? bg(240) + fg(245) + "▔▔" + RESET : solid(type));
         else s += "  ";
     }
     return s;
 }
+
 string label(const string& text) {
     return fg(LABEL) + text + RESET;
 }
