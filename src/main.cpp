@@ -115,7 +115,7 @@ int main() {
                     int before[4][4];
                     memcpy(before, cur, sizeof before);
                     int bx = px;
-                    // TODO(Duy, E4-S5): kiểm tra lại âm thanh xoay sau khi rotate() dùng Block
+                    // Only play the sound for a visible rotation or a successful wall kick.
                     rotate();
                     if (memcmp(before, cur, sizeof before) != 0 || bx != px) playSfx(SFX_ROTATE);
                 } else if (k == KEY_DOWN || k == 's') {
