@@ -70,7 +70,7 @@ flowchart TD
 - Khối bóng (ghost) được vẽ tại hàng `py + dropDistance()`.
 - `stepDown()` là một nhịp rơi: nếu rơi được thì tăng `py` và trả `-1`; nếu không thì khóa khối, sinh khối mới và trả số hàng vừa xóa.
 - `hardDrop()` đưa khối xuống `dropDistance()` hàng, cộng `+2` điểm mỗi hàng, khóa khối, sinh khối mới và trả số hàng vừa xóa.
-- Rơi chậm do người chơi bấm cộng `+1` điểm mỗi hàng qua `addDropScore(1, false)`.
+- Khi người chơi bấm rơi chậm, mỗi hàng được cộng +1 điểm `addDropScore(1, false)`.
 
 ## Khóa khối, xóa hàng, điểm và level
 
@@ -86,7 +86,7 @@ flowchart TD
 
 - Túi `bag[7]` chứa đủ 7 loại khối, được xáo trộn bằng thuật toán Fisher–Yates.
 - Mỗi lần lấy khối, hàm lấy phần tử tiếp theo trong túi; hết túi thì xáo túi mới.
-- Vì vậy mỗi 7 khối liên tiếp theo túi có đủ 7 loại, không loại nào lặp.
+- Vì vậy mỗi nhóm 7 khối liên tiếp có đủ 7 loại, không loại nào lặp.
 - `peekNext()` trả loại khối sẽ ra ở lần `spawn()` kế tiếp; ô Next dùng hàm này.
 - `resetBag()` làm rỗng túi; `resetGame()` gọi nó để ván mới bắt đầu túi mới.
 
