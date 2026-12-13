@@ -35,7 +35,6 @@ void Block::rotate() {
 OBlock::OBlock() : Block(1) {}
 
 void OBlock::rotate() {
-    // TODO(Bình, E3-S5): khối O xoay không đổi hình, quyết định giữ trống hay không và giải thích trong PR
 }
 
 IBlock::IBlock() : Block(0) {}
