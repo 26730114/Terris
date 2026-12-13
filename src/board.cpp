@@ -1,5 +1,7 @@
 #include "board.h"
+#include "blocks.h"
 #include <cstdlib>
+#include <memory>
 
 int board[H][W];
 int shapes[7][4][4] = {
@@ -13,6 +15,8 @@ int shapes[7][4][4] = {
 };
 int colors[7] = {51, 220, 135, 46, 196, 33, 208};
 int cur[4][4], curType, px, py;
+// cur is the read-only snapshot used by collision, locking, and rendering.
+static std::unique_ptr<Block> fallingBlock;
 int holdType = -1;
 bool holdUsed = false;
 
@@ -59,11 +63,9 @@ void resetBag() {
 }
 
 void loadPiece(int type) {
-    // TODO(Duy, E4-S5): giữ khối đang rơi bằng Block* tạo từ makeBlock(type), cur lấy từ Block::copyTo
-    curType = type;
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            cur[i][j] = shapes[type][i][j];
+    fallingBlock.reset(makeBlock(type));
+    curType = fallingBlock->type();
+    fallingBlock->copyTo(cur);
     px = 3; py = 0;
 }
 
@@ -91,26 +93,22 @@ bool hold() {
 }
 
 void rotate() {
-    // TODO(Duy, E4-S5): gọi rotate() của Block đang rơi thay cho vòng lặp dưới, giữ nguyên phần dịch tường {0, -1, 1, -2, 2}
-    int n = 0, r[4][4] = {};
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            if (cur[i][j]) {
-                if (i >= n) n = i + 1;
-                if (j >= n) n = j + 1;
-            }
-    for (int i = 0; i < n; i++)
-        for (int j = 0; j < n; j++)
-            r[j][n - 1 - i] = cur[i][j];
-    int kicks[5] = {0, -1, 1, -2, 2};
-    for (int k : kicks)
-        if (fits(r, px + k, py)) {
-            px += k;
-            for (int i = 0; i < 4; i++)
-                for (int j = 0; j < 4; j++)
-                    cur[i][j] = r[i][j];
+    if (!fallingBlock) return;
+
+    fallingBlock->rotate();
+    int rotated[4][4];
+    fallingBlock->copyTo(rotated);
+    const int kicks[] = {0, -1, 1, -2, 2};
+    for (int kick : kicks) {
+        if (fits(rotated, px + kick, py)) {
+            px += kick;
+            fallingBlock->copyTo(cur);
             return;
         }
+    }
+
+    // Undo the candidate turn. The gameplay snapshot and position stay unchanged.
+    for (int i = 0; i < 3; ++i) fallingBlock->rotate();
 }
 
 int dropDistance() {
