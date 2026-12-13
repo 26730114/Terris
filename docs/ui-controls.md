@@ -34,8 +34,8 @@ Các thuật ngữ điểm xóa hàng và điểm rơi được đối chiếu v
 | Thao tác | Điểm |
 |---|---:|
 | Xóa 1 / 2 / 3 / 4 hàng cùng lúc | 100 / 300 / 500 / 800 × level |
-| Rơi chậm bằng `↓` hoặc `s` | +1 mỗi ô đi xuống |
-| Thả nhanh bằng `Space` | +2 mỗi ô đi xuống |
+| Rơi chậm bằng `↓` hoặc `s` | +1 mỗi hàng đi xuống |
+| Thả nhanh bằng `Space` | +2 mỗi hàng đi xuống |
 
 Level bắt đầu từ 1 và tăng một cấp cho mỗi hàng đã xóa. Khối tự rơi mỗi 500 ms ở level 1; tốc độ tăng dần đến mức tối đa 100 ms mỗi hàng từ level 9. Đây là quy tắc riêng của Terris; các trò chơi Tetris khác có thể dùng cách tính điểm hoặc tăng level khác nhau.
 
@@ -93,7 +93,7 @@ Chơi lại từ màn hình tạm dừng và kết thúc đều gọi `resetGame
 
 Mục tiêu là xếp các khối rơi xuống để lấp kín hàng ngang, đồng thời tránh để chồng gạch chạm đến đỉnh bảng. Bảng chơi có 10 cột và 20 hàng; game có bảy loại khối. Khối mới xuất hiện ở phía trên, tự rơi theo thời gian và dừng khi chạm đáy hoặc một khối đã khóa. Người chơi có thể di chuyển, xoay khối trước khi nó khóa. Sau khi khóa, các hàng được lấp kín sẽ bị xóa và phần gạch phía trên dồn xuống.
 
-- **Điểm xóa hàng:** xóa đồng thời 1, 2, 3 hoặc 4 hàng lần lượt được 100, 300, 500 hoặc 800 điểm, nhân với level tại thời điểm xóa. Thả chậm được `+1` điểm mỗi ô đi xuống; thả nhanh được `+2` điểm mỗi ô.
+- **Điểm xóa hàng:** xóa đồng thời 1, 2, 3 hoặc 4 hàng lần lượt được 100, 300, 500 hoặc 800 điểm, nhân với level tại thời điểm xóa. Rơi chậm được `+1` điểm mỗi hàng đi xuống; thả nhanh được `+2` điểm mỗi hàng.
 - **Level và tốc độ:** level bắt đầu từ 1 và tăng thêm 1 sau mỗi hàng được xóa. Khối tự rơi nhanh hơn theo level: ở level 1 là mỗi 500 ms; tốc độ đạt mức tối đa 100 ms mỗi hàng từ level 9 trở đi.
 - **Thứ tự khối:** các khối được rút từ túi đã xáo trộn gồm đủ bảy loại. Vì vậy, mỗi nhóm bảy khối có đủ cả bảy loại, nhưng thứ tự trong nhóm là ngẫu nhiên.
 - **Giữ khối:** có thể cất khối hiện tại hoặc đổi nó với khối đang giữ. Mỗi khối đang rơi chỉ được dùng chức năng này một lần; lượt dùng lại bắt đầu khi khối kế tiếp xuất hiện.
@@ -136,7 +136,7 @@ Phần vẽ nằm trong `src/render.cpp`.
 
 ## 7. Bảng chơi và khung bên
 
-- **Màu:** dùng bảng 256 màu. Mỗi khối một màu: I xanh lơ, O vàng, T tím, S xanh lá, Z đỏ, J xanh dương, L cam. Mỗi ô có một vạch sáng phía trên (`▔`) để các ô cạnh nhau vẫn tách bạch.
+- **Màu:** dùng bảng 256 màu. Mỗi khối một màu: I xanh lơ, O vàng, T tím, S xanh lá, Z đỏ, J xanh dương, L cam. Mỗi  có một vạch sáng phía trên (`▔`) để các ô cạnh nhau vẫn tách bạch.
 - **Ô trống:** nền xám đậm với chấm mờ làm lưới.
 - **Khối bóng:** vẽ bằng `░░` cùng màu khối, tại hàng `py + dropDistance()`, tức chỗ khối sẽ dừng nếu thả nhanh. Khối bóng không vẽ đè lên khối thật.
 - **Khung bên:** tên game, SCORE, LEVEL, LINES, HIGH SCORE, ô NEXT (khối từ `peekNext()`), ô HOLD (chuyển xám và ghi "HOLD (used)" khi đã giữ trong lượt này), trạng thái âm thanh và phím tắt.
