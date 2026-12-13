@@ -42,6 +42,13 @@ flowchart TD
 - Khối đang rơi là `cur[4][4]`, loại khối là `curType`, góc trên trái của ma trận nằm ở `(px, py)`.
 - `loadPiece(type)` chép hình khối vào `cur` và đặt khối ở `px = 3`, `py = 0`.
 
+## Mô hình Block đa hình
+
+- `Block(type)` chép shape tương ứng vào ma trận riêng 4×4; `Block::rotate()` xoay theo chiều kim đồng hồ trong khung vuông 3×3.
+- `IBlock` dùng khung 4×4; `OBlock::rotate()` không đổi hình.
+- `makeBlock(type)` tạo `IBlock` cho type 0, `OBlock` cho type 1, và `Block` cho các type còn lại trong miền 0–6.
+- Phần tích hợp vòng đời khối vào `board` chưa thuộc thay đổi E3-S5; `board.cpp` hiện vẫn sử dụng `cur` và hàm xoay hiện hữu.
+
 ## Va chạm
 
 - `fits(s, x, y)` kiểm tra ma trận `s` đặt tại `(x, y)` có hợp lệ không.
