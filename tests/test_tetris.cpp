@@ -342,6 +342,13 @@ int main() {
     assert(stepDown() == -1 && py == 1);
 
     // TC-19: Base Block copies and rotates a T shape in a 3x3 frame
+    for (int type = 0; type < 7; type++) {
+        Block copiedBlock(type);
+        assert(copiedBlock.type() == type);
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                assert(copiedBlock.cell(i, j) == shapes[type][i][j]);
+    }
     Block tBlock(2);
     int originalT[4][4];
     tBlock.copyTo(originalT);
