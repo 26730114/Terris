@@ -402,6 +402,6 @@ int main() {
 
     std::remove(tmpHighScore);
 
-    std::cout << "ALL_TETRIS_TESTS_PASSED (19/19)" << std::endl;
+    std::cout << "ALL_TETRIS_TESTS_PASSED (22/22)" << std::endl;
     return 0;
 }
