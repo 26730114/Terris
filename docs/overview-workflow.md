@@ -11,7 +11,7 @@ Bản hiện tại có các chức năng sau:
 - Bảng 10×20, bảy khối I, O, T, S, Z, J, L, mỗi khối một màu.
 - Di chuyển trái/phải, xoay có dịch tường, rơi chậm (+1 điểm mỗi hàng), thả nhanh (+2 điểm mỗi hàng).
 - Khối bóng (ghost) chỉ vị trí khối sẽ dừng.
-- Ô Next xem trước khối kế tiếp; ô Hold giữ khối, mỗi khối giữ được một lần.
+- Ô NEXT xem trước khối kế tiếp; ô HOLD giữ khối, mỗi khối giữ được một lần.
 - Bộ sinh khối túi 7: mỗi 7 khối có đủ 7 loại.
 - Điểm theo số hàng xóa (100/300/500/800 nhân level), level tăng sau mỗi hàng xóa, khối rơi nhanh dần.
 - Điểm cao lưu vào tệp `highscore.txt`.
