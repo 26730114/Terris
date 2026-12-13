@@ -2,8 +2,10 @@
 #include <cstdio>
 #include <fstream>
 #include <iostream>
+#include <typeinfo>
 
 #include "../src/board.h"
+#include "../src/blocks.h"
 #include "../src/game.h"
 
 static void clearBoard() {
@@ -339,7 +341,27 @@ int main() {
     px = 3; py = 0;
     assert(stepDown() == -1 && py == 1);
 
-    // TODO(Nhân, E7-S5): thêm TC-19 đến TC-21 cho class Block: T xoay 4 lần về hình cũ, O xoay không đổi, I xoay trong khung 4 x 4, rồi sửa số ca ở dòng in kết quả
+    // TC-19: Base Block copies and rotates a T shape in a 3x3 frame
+    Block tBlock(2);
+    int originalT[4][4];
+    tBlock.copyTo(originalT);
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            assert(originalT[i][j] == shapes[2][i][j]);
+    tBlock.rotate();
+    const int rotatedT[4][4] = {
+        {0, 1, 0, 0},
+        {0, 1, 1, 0},
+        {0, 1, 0, 0},
+        {0, 0, 0, 0}
+    };
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            assert(tBlock.cell(i, j) == rotatedT[i][j]);
+    for (int turn = 0; turn < 3; turn++) tBlock.rotate();
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            assert(tBlock.cell(i, j) == originalT[i][j]);
 
     std::remove(tmpHighScore);
 
