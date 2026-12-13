@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <unistd.h>
 
+#include "../src/blocks.h"
 #include "../src/board.h"
 #include "../src/game.h"
 
@@ -379,10 +380,59 @@ int main() {
     px = 3; py = 0;
     assert(stepDown() == -1 && py == 1);
 
-    // TODO(Nhân, E7-S5): thêm TC-19 đến TC-21 cho class Block: T xoay 4 lần về hình cũ, O xoay không đổi, I xoay trong khung 4 x 4, rồi sửa số ca ở dòng in kết quả
+    // TC-19: T-piece returns to its original shape after four rotations
+    {
+        Block* t = makeBlock(2);
+        int original[4][4], turned[4][4];
+        t->copyTo(original);
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                assert(original[i][j] == shapes[2][i][j]);
+        t->rotate();
+        t->copyTo(turned);
+        const int clockwise[4][4] = {{0, 1, 0}, {0, 1, 1}, {0, 1, 0}};
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                assert(turned[i][j] == clockwise[i][j]);
+        for (int k = 0; k < 3; k++) t->rotate();
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                assert(t->cell(i, j) == original[i][j]);
+        delete t;
+    }
+
+    // TC-20: O-piece does not change when rotated
+    {
+        Block* o = makeBlock(1);
+        assert(o->type() == 1);
+        o->rotate();
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                assert(o->cell(i, j) == shapes[1][i][j]);
+        delete o;
+    }
+
+    // TC-21: I-piece rotates inside the 4 x 4 box
+    {
+        Block* bar = makeBlock(0);
+        assert(bar->type() == 0);
+        bar->rotate();
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                assert(bar->cell(i, j) == (j == 2));
+        bar->rotate();
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                assert(bar->cell(i, j) == (i == 2));
+        for (int k = 0; k < 2; k++) bar->rotate();
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                assert(bar->cell(i, j) == shapes[0][i][j]);
+        delete bar;
+    }
 
     std::remove(tmpHighScore);
 
-    std::cout << "ALL_TETRIS_TESTS_PASSED (19/19)" << std::endl;
+    std::cout << "ALL_TETRIS_TESTS_PASSED (22/22)" << std::endl;
     return 0;
 }
