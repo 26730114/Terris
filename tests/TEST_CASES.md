@@ -1,4 +1,4 @@
-# Bảng ca kiểm thử — Terris [E7-S1, E8-S3]
+# Bảng ca kiểm thử — Terris [E7-S1, E7-S5, E8-S3]
 
 Tài liệu ca kiểm thử cho các chức năng của dự án `Terris` (mã nguồn trong `src/` trên nhánh `main`, cập nhật `07/12/2026` sau khi gộp PR `#1`–`#6`), đối chiếu trực tiếp với các thẻ Story trên bảng Trello nhóm.
 
@@ -8,7 +8,7 @@ Tài liệu ca kiểm thử cho các chức năng của dự án `Terris` (mã n
 make test
 ```
 
-Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (19/19)` và không sinh tệp `highscore.txt` dư trong thư mục làm việc.
+Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (22/22)` và không sinh tệp `highscore.txt` dư trong thư mục làm việc.
 
 ## 2. Danh sách ca kiểm thử và kết quả
 
@@ -32,12 +32,16 @@ Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (19/19)` và không sinh tệp
 | TC-16 | E3-S4 | Bộ sinh khối túi 7 (`7-bag`) | Sinh liên tiếp 21 khối và thống kê tần suất 7 loại khối; gọi `peekNext()` trước mỗi lần `spawn()`; gọi `resetGame()` giữa túi | Mỗi chu kỳ 7 khối xuất hiện đủ 7 hình I, O, T, S, Z, J, L; `peekNext()` trả đúng khối sẽ sinh kế tiếp; sau `resetGame()` túi bắt đầu lại | Khớp mong đợi (`test_tetris.cpp`) | Đạt |
 | TC-17 | E4-S1, E4-S2, E4-S4 | Điều khiển không chặn, màu ANSI, Ghost & Hard drop | Bấm `a/d/w/s/r/q`, kiểm tra màu 7 khối trên terminal, bóng khối và phím thả nhanh | Phím phản hồi ngay, khôi phục terminal khi thoát; vẽ màu ANSI, bóng khối và thả nhanh | Chơi thử qua pseudo-terminal: phím phản hồi ngay không cần Enter (termios), thoát bằng `q`/Ctrl-C khôi phục terminal; 7 màu 256-color, không nhấp nháy (vẽ đè từ góc trên, không `clear`); bóng khối đúng vị trí; `Space` thả và khóa ngay, cộng `+2/ô` (tự động trong `test_tetris.cpp`) | Đạt |
 | TC-18 | E6-S1, E6-S2, E6-S3 | Màn hình bắt đầu, tạm dừng & kết thúc | Mở menu bắt đầu/hướng dẫn, bấm tạm dừng và kiểm tra màn hình khi thua | Chọn được menu, tạm dừng dừng rơi khối, màn hình kết thúc cho chơi lại/thoát | Chơi thử qua pseudo-terminal: menu Play/How to play/Quit chọn bằng phím mũi tên + Enter; `p`/`Esc` tạm dừng, khối không rơi khi dừng, Resume tiếp tục đúng trạng thái; màn hình Game Over có Play again/Quit dùng `resetGame()` | Đạt |
+| TC-19 | E3-S5 | Sao chép và xoay khối cơ sở (`Block`) | Tạo `Block(2)`, kiểm tra ma trận đã chép, xoay T 90° rồi xoay đủ 4 lần | Ma trận ban đầu khớp `shapes[2]`; phép xoay theo chiều kim đồng hồ đúng trong khung 3×3; bốn lần xoay trở về hình cũ | Đã thêm trong `test_tetris.cpp`; chưa chạy do thiếu `make` | Chưa xác minh |
+| TC-20 | E3-S5 | Xoay khối O và factory | Xoay O; gọi `makeBlock(1)` | Hình O không đổi; factory trả đối tượng `OBlock` | Đã thêm trong `test_tetris.cpp`; chưa chạy do thiếu `make` | Chưa xác minh |
+| TC-21 | E3-S5 | Khung xoay khối I và factory | Xoay I; kiểm tra factory cho type 0 và 2–6 | I xoay trong khung 4×4 và sau bốn lần về hình cũ; type 0 trả `IBlock`, type 2–6 trả `Block` | Đã thêm trong `test_tetris.cpp`; chưa chạy do thiếu `make` | Chưa xác minh |
 
 ## 3. Tổng hợp lỗi đã sửa và hạng mục theo dõi
 
-- **Đã sửa và xác nhận Đạt (18/18 ca):**
+- **Đã xác nhận Đạt trước thay đổi này (18/18 ca):**
   1. Xung đột luồng kết thúc ván (`[E5-S3]`) và lưu điểm cao khi thoát (`[E5-S4]`) trong `Tetris.cpp` — đã giải quyết tại commit `eb6101e` trước khi gộp PR `#4`.
   2. Chống lỗi đọc tệp `highscore.txt` thiếu, rỗng, sai định dạng, âm hoặc tràn số `int` trong `loadHighScore()` (`2704628`, xác nhận tự động qua `TC-11`).
   3. Hoàn thiện kiểm tra biên trên `y < 0` qua `getCell()`, xoay khối O không bị lệch tâm, dịch tường (`wall kick`) và trả về số hàng xóa từ `lockPiece()` trong PR `#6` (`[E3-S1]`, `[E3-S2]`, `[E3-S3]`), đồng thời giải quyết xung đột gộp nhánh bộ test giữa PR `#6` và PR `#7` (`[E8-S3]`).
   4. Cô lập đường dẫn `HIGHSCORE_FILE` sang tệp tạm `/tmp/terris_test_highscore.txt` khi chạy `tests/test_tetris.cpp` để không sinh tệp phụ trong thư mục nguồn.
+  5. Đã bổ sung kiểm thử sao chép shape, xoay đa hình T/O/I và ánh xạ lớp con qua `makeBlock()` trong `TC-19`–`TC-21` (`[E3-S5]`); ba ca này chưa được chạy xác minh vì môi trường thiếu `make`.
 - **Không còn ca chờ tích hợp:** `TC-10`, `TC-17`, `TC-18` đạt trên bản `v1.0-rc`.
