@@ -2,7 +2,9 @@
 #include "board.h"
 
 Block::Block(int type) : kind(type), shape{} {
-    // TODO(Bình, E3-S5): chép shapes[type] vào shape
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            shape[i][j] = shapes[type][i][j];
 }
 
 int Block::type() const { return kind; }
