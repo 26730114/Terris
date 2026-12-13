@@ -1,4 +1,5 @@
 #include "input.h"
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <sys/ioctl.h>
@@ -41,22 +42,47 @@ void startInput() {
 }
 
 int readKey() {
+    using Clock = std::chrono::steady_clock;
+    enum class EscapeState { None, Esc, ArrowPrefix };
+    static EscapeState state = EscapeState::None;
+    static Clock::time_point deadline;
+    constexpr auto escapeDelay = std::chrono::milliseconds(100);
+
+    // Escape and arrows share the same first byte. Their bytes may arrive
+    // across different polls (e.g. through a remote terminal).
     unsigned char c;
-    if (read(STDIN_FILENO, &c, 1) != 1) return KEY_NONE;
-    if (c == 27) {
-        unsigned char a, b;
-        if (read(STDIN_FILENO, &a, 1) != 1) return KEY_ESC;
-        if (a != '[' && a != 'O') return KEY_ESC;
-        if (read(STDIN_FILENO, &b, 1) != 1) return KEY_ESC;
-        if (b == 'A') return KEY_UP;
-        if (b == 'B') return KEY_DOWN;
-        if (b == 'C') return KEY_RIGHT;
-        if (b == 'D') return KEY_LEFT;
-        return KEY_NONE;
+    while (read(STDIN_FILENO, &c, 1) == 1) {
+        if (state == EscapeState::None) {
+            if (c == KEY_ESC) {
+                state = EscapeState::Esc;
+                deadline = Clock::now() + escapeDelay;
+                continue;
+            }
+            if (c == '\r' || c == '\n') return KEY_ENTER;
+            if (c >= 'A' && c <= 'Z') c = c - 'A' + 'a';
+            return c;
+        }
+        if (state == EscapeState::Esc) {
+            if (c == '[' || c == 'O') {
+                state = EscapeState::ArrowPrefix;
+                deadline = Clock::now() + escapeDelay;
+                continue;
+            }
+            state = EscapeState::None;
+            return KEY_ESC;
+        }
+        state = EscapeState::None;
+        if (c == 'A') return KEY_UP;
+        if (c == 'B') return KEY_DOWN;
+        if (c == 'C') return KEY_RIGHT;
+        if (c == 'D') return KEY_LEFT;
     }
-    if (c == '\r' || c == '\n') return KEY_ENTER;
-    if (c >= 'A' && c <= 'Z') c = c - 'A' + 'a';
-    return c;
+    if (state != EscapeState::None && Clock::now() >= deadline) {
+        const bool standalone = state == EscapeState::Esc;
+        state = EscapeState::None;
+        if (standalone) return KEY_ESC;
+    }
+    return KEY_NONE;
 }
 
 bool terminalSize(int& cols, int& rows) {
