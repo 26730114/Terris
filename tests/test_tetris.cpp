@@ -370,6 +370,18 @@ int main() {
         for (int j = 0; j < 4; j++)
             assert(tBlock.cell(i, j) == originalT[i][j]);
 
+    // TC-20: O rotation is invariant and the factory creates OBlock
+    OBlock oBlock;
+    int originalO[4][4];
+    oBlock.copyTo(originalO);
+    oBlock.rotate();
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            assert(oBlock.cell(i, j) == originalO[i][j]);
+    Block* madeO = makeBlock(1);
+    assert(dynamic_cast<OBlock*>(madeO) != nullptr);
+    delete madeO;
+
     std::remove(tmpHighScore);
 
     std::cout << "ALL_TETRIS_TESTS_PASSED (19/19)" << std::endl;
