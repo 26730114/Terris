@@ -44,6 +44,7 @@ int IBlock::size() const {
 }
 
 Block* makeBlock(int type) {
-    // TODO(Bình, E3-S5): type 0 trả IBlock, type 1 trả OBlock, còn lại trả Block
+    if (type == 0) return new IBlock();
+    if (type == 1) return new OBlock();
     return new Block(type);
 }
