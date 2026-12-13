@@ -382,6 +382,24 @@ int main() {
     assert(dynamic_cast<OBlock*>(madeO) != nullptr);
     delete madeO;
 
+    // TC-21: I rotation uses a 4x4 frame and the factory maps every type
+    Block* madeI = makeBlock(0);
+    assert(dynamic_cast<IBlock*>(madeI) != nullptr);
+    madeI->rotate();
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            assert(madeI->cell(i, j) == (j == 2 ? 1 : 0));
+    for (int turn = 0; turn < 3; turn++) madeI->rotate();
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            assert(madeI->cell(i, j) == shapes[0][i][j]);
+    delete madeI;
+    for (int type = 2; type < 7; type++) {
+        Block* fallback = makeBlock(type);
+        assert(typeid(*fallback) == typeid(Block));
+        delete fallback;
+    }
+
     std::remove(tmpHighScore);
 
     std::cout << "ALL_TETRIS_TESTS_PASSED (19/19)" << std::endl;
