@@ -16,12 +16,6 @@ static void clearBoard() {
             board[y][x] = 0;
 }
 
-static void loadShape(int idx) {
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            cur[i][j] = shapes[idx][i][j];
-}
-
 static void writeTextFile(const char* path, const char* content) {
     std::ofstream fout(path, std::ios::trunc);
     assert(fout.is_open());
@@ -41,7 +35,7 @@ int main() {
 
     // TC-01: Boundary and collision checks in fits()
     resetGame();
-    loadShape(1); // O-piece (2x2 at top-left of 4x4)
+    loadPiece(1); // O-piece (2x2 at top-left of 4x4)
     assert(fits(cur, 0, 0));
     assert(!fits(cur, -1, 0));
     assert(!fits(cur, W - 1, 0));
@@ -52,7 +46,7 @@ int main() {
 
     // TC-02: Rotation succeeds when clear and is blocked when all kicks collide
     resetGame();
-    loadShape(2); // T-piece
+    loadPiece(2); // T-piece
     px = 4; py = 4;
     int before[4][4];
     for (int i = 0; i < 4; i++)
@@ -67,7 +61,7 @@ int main() {
 
     // Block rotation across all wall-kick offsets
     resetGame();
-    loadShape(0); // I-piece horizontal at row 1
+    loadPiece(0); // I-piece horizontal at row 1
     px = 0; py = 0;
     for (int y = 0; y < 4; y++)
         for (int x = 0; x < 5; x++) board[y][x] = 1;
@@ -79,12 +73,21 @@ int main() {
         for (int j = 0; j < 4; j++)
             assert(before[i][j] == cur[i][j]);
 
+    // A rejected turn must also restore the active Block object. Clear the
+    // obstacles and retry: it should take one clockwise turn, not two.
+    initBoard();
+    px = 3; py = 5;
+    rotate();
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j)
+            assert(cur[i][j] == (j == 2));
+
     // TC-03: Single line clear and row shift
     resetGame();
     clearBoard();
     for (int x = 0; x < W; x++) board[H - 1][x] = 1;
     board[H - 2][0] = 1; // partial row above
-    loadShape(1);        // O-piece placed at top so it doesn't touch bottom
+    loadPiece(1);        // O-piece placed at top so it doesn't touch bottom
     px = 4; py = 0;
     lockPiece();
     assert(totalLines == 1);
@@ -98,7 +101,7 @@ int main() {
     for (int y = H - 4; y < H; y++)
         for (int x = 0; x < W; x++)
             board[y][x] = 1;
-    loadShape(1);
+    loadPiece(1);
     px = 0; py = 0;
     lockPiece();
     assert(totalLines == 4);
@@ -235,8 +238,7 @@ int main() {
         assert(cellCount[k] == 4);
         for (int m = 0; m < k; m++) assert(colors[k] != colors[m]);
     }
-    curType = 2;
-    loadShape(2);
+    loadPiece(2);
     px = 0; py = 0;
     lockPiece();
     assert(getCell(1, 0) == 3);
@@ -244,7 +246,7 @@ int main() {
     // TC-13: Wall kick and O-piece rotation invariance
     resetGame();
     initBoard();
-    loadShape(1);
+    loadPiece(1);
     px = 4; py = 4;
     rotate();
     assert(px == 4);
@@ -253,7 +255,7 @@ int main() {
             assert(cur[i][j] == shapes[1][i][j]);
 
     initBoard();
-    loadShape(0);
+    loadPiece(0);
     px = 3; py = 5;
     rotate();
     for (int i = 0; i < 4; i++) assert(cur[i][2] == 1);
@@ -261,7 +263,7 @@ int main() {
     rotate();
     assert(px == 6);
     assert(fits(cur, px, py));
-    loadShape(0);
+    loadPiece(0);
     px = 3;
     rotate();
     px = -2;
@@ -271,7 +273,7 @@ int main() {
 
     // TC-14: Drop distance calculation
     initBoard();
-    loadShape(1);
+    loadPiece(1);
     px = 0; py = 0;
     assert(dropDistance() == H - 2);
     board[10][0] = 1;
@@ -284,7 +286,7 @@ int main() {
     initBoard();
     for (int x = 0; x < W; x++) board[H - 1][x] = board[H - 3][x] = 1;
     board[H - 2][0] = 1;
-    loadShape(1);
+    loadPiece(1);
     px = 4; py = 0;
     assert(lockPiece() == 2);
     assert(totalLines == 2);
@@ -295,7 +297,7 @@ int main() {
     assert(board[0][4] == 0 && board[1][4] == 0);
 
     initBoard();
-    loadShape(1);
+    loadPiece(1);
     px = 0; py = H - 2;
     assert(lockPiece() == 0);
 
