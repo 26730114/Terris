@@ -8,7 +8,7 @@ Tài liệu ca kiểm thử cho các chức năng của dự án `Terris` (mã n
 make test
 ```
 
-Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (19/19)` và không sinh tệp `highscore.txt` dư trong thư mục làm việc.
+Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (22/22)` và không sinh tệp `highscore.txt` dư trong thư mục làm việc.
 
 ## 2. Danh sách ca kiểm thử và kết quả
 
@@ -32,6 +32,9 @@ Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (19/19)` và không sinh tệp
 | TC-16 | E3-S4 | Bộ sinh khối túi 7 (`7-bag`) | Sinh liên tiếp 21 khối và thống kê tần suất 7 loại khối; gọi `peekNext()` trước mỗi lần `spawn()`; gọi `resetGame()` giữa túi | Mỗi chu kỳ 7 khối xuất hiện đủ 7 hình I, O, T, S, Z, J, L; `peekNext()` trả đúng khối sẽ sinh kế tiếp; sau `resetGame()` túi bắt đầu lại | Khớp mong đợi (`test_tetris.cpp`) | Đạt |
 | TC-17 | E4-S1, E4-S2, E4-S4 | Điều khiển không chặn, màu ANSI, Ghost & Hard drop | Bấm `a/d/w/s/r/q`, kiểm tra màu 7 khối trên terminal, bóng khối và phím thả nhanh | Phím phản hồi ngay, khôi phục terminal khi thoát; vẽ màu ANSI, bóng khối và thả nhanh | Chơi thử qua pseudo-terminal: phím phản hồi ngay không cần Enter (termios), thoát bằng `q`/Ctrl-C khôi phục terminal; 7 màu 256-color, không nhấp nháy (vẽ đè từ góc trên, không `clear`); bóng khối đúng vị trí; `Space` thả và khóa ngay, cộng `+2/ô` (tự động trong `test_tetris.cpp`) | Đạt |
 | TC-18 | E6-S1, E6-S2, E6-S3 | Màn hình bắt đầu, tạm dừng & kết thúc | Mở menu bắt đầu/hướng dẫn, bấm tạm dừng và kiểm tra màn hình khi thua | Chọn được menu, tạm dừng dừng rơi khối, màn hình kết thúc cho chơi lại/thoát | Chơi thử qua pseudo-terminal: menu Play/How to play/Quit chọn bằng phím mũi tên + Enter; `p`/`Esc` tạm dừng, khối không rơi khi dừng, Resume tiếp tục đúng trạng thái; màn hình Game Over có Play again/Quit dùng `resetGame()` | Đạt |
+| TC-19 | E7-S5 | Xoay khối T (`Block::rotate`) | Tạo khối T bằng `makeBlock(2)`, xoay 4 lần | Lần 1 xoay đúng 90° theo chiều kim đồng hồ; sau 4 lần về đúng hình ban đầu | Chờ `src/blocks.cpp` [E3-S5] | Chưa đạt |
+| TC-20 | E7-S5 | Xoay khối O (`OBlock::rotate`) | Tạo khối O bằng `makeBlock(1)`, xoay 1 lần | Hình không đổi | Chờ `src/blocks.cpp` [E3-S5] | Chưa đạt |
+| TC-21 | E7-S5 | Xoay khối I (`IBlock`) | Tạo khối I bằng `makeBlock(0)`, xoay 4 lần | Xoay trong khung 4 x 4: thành cột 2, rồi hàng 2; sau 4 lần về hình ban đầu | Chờ `src/blocks.cpp` [E3-S5] | Chưa đạt |
 
 ## 3. Tổng hợp lỗi đã sửa và hạng mục theo dõi
 
@@ -40,4 +43,4 @@ Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (19/19)` và không sinh tệp
   2. Chống lỗi đọc tệp `highscore.txt` thiếu, rỗng, sai định dạng, âm hoặc tràn số `int` trong `loadHighScore()` (`2704628`, xác nhận tự động qua `TC-11`).
   3. Hoàn thiện kiểm tra biên trên `y < 0` qua `getCell()`, xoay khối O không bị lệch tâm, dịch tường (`wall kick`) và trả về số hàng xóa từ `lockPiece()` trong PR `#6` (`[E3-S1]`, `[E3-S2]`, `[E3-S3]`), đồng thời giải quyết xung đột gộp nhánh bộ test giữa PR `#6` và PR `#7` (`[E8-S3]`).
   4. Cô lập đường dẫn `HIGHSCORE_FILE` sang tệp tạm `/tmp/terris_test_highscore.txt` khi chạy `tests/test_tetris.cpp` để không sinh tệp phụ trong thư mục nguồn.
-- **Không còn ca chờ tích hợp:** `TC-10`, `TC-17`, `TC-18` đạt trên bản `v1.0-rc`.
+- **Ca chờ tích hợp:** `TC-19`–`TC-21` chờ phần cài đặt class `Block` trong `src/blocks.cpp` (`[E3-S5]`); `TC-01`–`TC-18` đạt trên bản `v1.0-rc`.
