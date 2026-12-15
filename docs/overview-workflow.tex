@@ -61,27 +61,29 @@ Hai điểm lệch so với kế hoạch ban đầu:
 
 \begin{itemize}
     \item Nhánh \texttt{main} không bật bảo vệ (bắt buộc pull request và người duyệt). Đây là quyết định của nhóm; quy ước ``không push thẳng lên main'' chỉ ghi trong README.
-    \item Cả 12 pull request đã gộp đều không có lượt review nào được ghi trên GitHub.
+    \item Trong 27 pull request đã gộp, chỉ \#20 và \#21 có lượt review được ghi trên GitHub.
 \end{itemize}
 
 \subsection{Đóng góp}
 
-Số liệu lấy từ \texttt{git log} và danh sách pull request trên GitHub, tính đến ngày 11/12/2026. Commit gộp (merge) được đếm riêng.
+Số liệu lấy từ \texttt{git log} và danh sách pull request trên GitHub, tính đến ngày 14/12/2026. Commit thường không tính commit gộp (merge).
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.36\linewidth} c c >{\raggedright\arraybackslash}p{0.26\linewidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.34\linewidth} c >{\raggedright\arraybackslash}p{0.32\linewidth} c}
 \toprule
-\textbf{Thành viên (tài khoản Git)} & \textbf{Commit thường} & \textbf{Commit gộp} & \textbf{Pull request đã mở} \\
+\textbf{Thành viên (tài khoản Git)} & \textbf{Commit thường} & \textbf{Pull request đã mở và được gộp} & \textbf{PR tự tay gộp} \\
 \midrule
-Trần Minh Mẫn (\texttt{26730114}) & 25 & 3 & 4 (\#6, \#9, \#10, \#11) \\
-Nguyễn Quang Nhân (\texttt{26730120}, \texttt{nhannqgh}) & 8 & 13 & 8 (\#1--\#5, \#7, \#8, \#12) \\
-Bình, Duy, Vân Anh & 0 & 0 & 0 \\
+Trần Minh Mẫn (\texttt{26730114}) & 33 & 8 (\#6, \#9, \#10, \#11, \#13, \#14, \#15, \#21) & 7 \\
+Nguyễn Quang Nhân (\texttt{nhannqgh}) & 11 & 11 (\#1--\#5, \#7, \#8, \#12, \#16, \#22, \#29) & 12 \\
+Võ Thị Bé Bình (\texttt{26730089-vothibebinh}) & 16 & 3 (\#17, \#18, \#24) & 0 \\
+Đoàn Bảo Duy (\texttt{duydoan141199}) & 14 & 3 (\#19, \#20, \#23) & 5 \\
+Trần Phạm Vân Anh (\texttt{26730087}) & 7 & 2 (\#26, \#28) & 3 \\
 \bottomrule
 \end{tabular}
 \caption{Đóng góp trong kho mã}
 \label{tab:contribution}
 \end{table}
 
-Ba thành viên chưa có commit nào trong kho mã. Bảng chỉ đếm commit và pull request, không phản ánh phần việc ngoài kho mã như báo cáo trên Overleaf hay quản lý Trello.
+Cả năm thành viên đều có commit trên \texttt{main}. Hai pull request \#25 và \#27 được đóng mà không gộp. Bảng chỉ đếm commit và pull request, không phản ánh phần việc ngoài kho mã như báo cáo trên Overleaf hay quản lý Trello.

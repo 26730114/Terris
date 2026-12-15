@@ -54,7 +54,7 @@ Logic lõi nằm trong hai module: \texttt{src/board} giữ bảng và khối, \
     \item \texttt{Block(type)} chép shape tương ứng vào ma trận riêng $4\times4$; \texttt{Block::rotate()} xoay theo chiều kim đồng hồ trong khung vuông $3\times3$.
     \item \texttt{IBlock} dùng khung $4\times4$; \texttt{OBlock::rotate()} giữ nguyên hình.
     \item \texttt{makeBlock(type)} tạo \texttt{IBlock} với type 0, \texttt{OBlock} với type 1, và \texttt{Block} với các type còn lại trong miền 0--6.
-    \item Tích hợp vòng đời khối vào \texttt{board} chưa thuộc thay đổi \texttt{E3-S5}; \texttt{board.cpp} hiện vẫn dùng \texttt{cur} và hàm xoay hiện hữu.
+    \item \texttt{board.cpp} giữ khối đang rơi trong \texttt{std::unique\_ptr<Block>}: \texttt{loadPiece} tạo khối bằng \texttt{makeBlock(type)}, \texttt{rotate()} gọi \texttt{Block::rotate()} rồi chép hình sang \texttt{cur} bằng \texttt{copyTo} (E4-S5).
 \end{itemize}
 
 \subsection{Va chạm}

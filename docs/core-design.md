@@ -47,7 +47,7 @@ flowchart TD
 - `Block(type)` chép shape tương ứng vào ma trận riêng 4×4; `Block::rotate()` xoay theo chiều kim đồng hồ trong khung vuông 3×3.
 - `IBlock` dùng khung 4×4; `OBlock::rotate()` không đổi hình.
 - `makeBlock(type)` tạo `IBlock` cho type 0, `OBlock` cho type 1, và `Block` cho các type còn lại trong miền 0–6.
-- Phần tích hợp vòng đời khối vào `board` chưa thuộc thay đổi E3-S5; `board.cpp` hiện vẫn sử dụng `cur` và hàm xoay hiện hữu.
+- `board.cpp` giữ khối đang rơi trong `std::unique_ptr<Block>`: `loadPiece` tạo khối bằng `makeBlock(type)`, `rotate()` gọi `Block::rotate()` rồi chép hình sang `cur` bằng `copyTo` (E4-S5).
 
 ## Va chạm
 
