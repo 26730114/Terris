@@ -51,16 +51,18 @@ flowchart LR
 Hai điểm lệch so với kế hoạch ban đầu:
 
 - Nhánh `main` không bật bảo vệ (bắt buộc pull request và người duyệt). Đây là quyết định của nhóm; quy ước "không push thẳng lên main" chỉ ghi trong README.
-- Cả 12 pull request đã gộp đều không có lượt review nào được ghi trên GitHub.
+- Trong 27 pull request đã gộp, chỉ #20 và #21 có lượt review được ghi trên GitHub.
 
 ## Đóng góp
 
-Số liệu lấy từ `git log` và danh sách pull request trên GitHub, tính đến ngày 11/12/2026. Commit gộp (merge) được đếm riêng.
+Số liệu lấy từ `git log` và danh sách pull request trên GitHub, tính đến ngày 14/12/2026. Commit thường không tính commit gộp (merge).
 
-| Thành viên (tài khoản Git) | Commit thường | Commit gộp | Pull request đã mở |
+| Thành viên (tài khoản Git) | Commit thường | Pull request đã mở và được gộp | Pull request tự tay gộp |
 |---|---|---|---|
-| Trần Minh Mẫn (`26730114`) | 25 | 3 | 4 (#6, #9, #10, #11) |
-| Nguyễn Quang Nhân (`26730120`, `nhannqgh`) | 8 | 13 | 8 (#1–#5, #7, #8, #12) |
-| Bình, Duy, Vân Anh | 0 | 0 | 0 |
+| Trần Minh Mẫn (`26730114`) | 33 | 8 (#6, #9, #10, #11, #13, #14, #15, #21) | 7 |
+| Nguyễn Quang Nhân (`nhannqgh`) | 11 | 11 (#1–#5, #7, #8, #12, #16, #22, #29) | 12 |
+| Võ Thị Bé Bình (`26730089-vothibebinh`) | 16 | 3 (#17, #18, #24) | 0 |
+| Đoàn Bảo Duy (`duydoan141199`) | 14 | 3 (#19, #20, #23) | 5 |
+| Trần Phạm Vân Anh (`26730087`) | 7 | 2 (#26, #28) | 3 |
 
-Ba thành viên chưa có commit nào trong kho mã. Bảng chỉ đếm commit và pull request, không phản ánh phần việc ngoài kho mã như báo cáo trên Overleaf hay quản lý Trello.
+Cả năm thành viên đều có commit trên `main`. Hai pull request #25 và #27 được đóng mà không gộp. Bảng chỉ đếm commit và pull request, không phản ánh phần việc ngoài kho mã như báo cáo trên Overleaf hay quản lý Trello.
