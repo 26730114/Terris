@@ -62,6 +62,7 @@ flowchart TD
 - Công thức xoay trong khung `n×n`: ô `(i, j)` chuyển sang `(j, n - 1 - i)`.
 - Nhờ khung riêng, khối O xoay xong vẫn đứng yên tại chỗ.
 - Sau khi xoay, hàm thử lần lượt độ dịch ngang `0, -1, +1, -2, +2` (dịch tường đơn giản).
+- Nếu cả năm vị trí đều vướng, hàm nhấc khối lên 1 hàng (khối I tối đa 2 hàng) rồi thử lại. Nhờ vậy khối nằm phẳng trên đáy vẫn xoay được.
 - Vị trí đầu tiên vừa thì được nhận; không vị trí nào vừa thì khối giữ nguyên hình cũ.
 
 ## Khoảng thả, rơi và thả nhanh

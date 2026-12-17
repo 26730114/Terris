@@ -54,7 +54,7 @@ Mỗi vòng lặp trong \texttt{src/main.cpp} làm lần lượt các việc sau
 \begin{enumerate}
     \item \textbf{Đọc phím:} gọi \texttt{readKey()} đến khi hết phím đang chờ. Mỗi phím bật cờ \texttt{dirty} để vẽ lại.
     \item \textbf{Trọng lực:} khi đang chơi, nếu thời gian từ lần rơi trước đạt \texttt{getDropTicks(level)} $\times 50$~ms thì gọi \texttt{stepDown()}. Ở level 1 là 500~ms, giảm 50~ms mỗi level, nhanh nhất 100~ms. Rơi chậm, thả nhanh và Hold đặt lại mốc thời gian này.
-    \item \textbf{Trễ khóa khối:} khối chạm đáy chưa khóa ngay mà chờ 500~ms ở mọi level (\texttt{lockReady}), để người chơi kịp trượt hoặc xoay vào lỗ. Mỗi lần di chuyển ngang hoặc xoay thành công tính lại 500~ms, tối đa 15 lần cho một khối. Thả nhanh vẫn khóa ngay.
+    \item \textbf{Trễ khóa khối:} khối chạm đáy chưa khóa ngay mà chờ 500~ms ở mọi level (\texttt{lockReady}), để người chơi kịp trượt hoặc xoay vào lỗ. Mỗi lần di chuyển ngang hoặc xoay thành công tính lại 500~ms, tối đa 15 lần cho một khối. Khi khối rơi xuống hàng thấp hơn chỗ đã chạm, 500~ms được tính lại từ đầu. Thả nhanh vẫn khóa ngay.
     \item \textbf{Nhạc nền:} phát lại bài nhạc nếu bài trước đã hết.
     \item \textbf{Vẽ lại:} chỉ vẽ khi cờ \texttt{dirty} bật, khi cửa sổ đổi kích thước, hoặc khi khung bảng đang nháy sáng.
     \item \textbf{Nghỉ 8~ms} rồi lặp lại.
@@ -119,7 +119,7 @@ Phần nhận phím nằm trong \texttt{src/input.cpp}.
 
 \begin{itemize}
     \item \textbf{Chế độ thô (termios):} \texttt{startInput()} tắt \texttt{ICANON} và \texttt{ECHO}, đặt \texttt{VMIN = 0}, \texttt{VTIME = 0}. Phím có tác dụng ngay, không cần Enter, không hiện chữ lên màn hình, và \texttt{read()} không chờ khi chưa có phím.
-    \item \textbf{Phím mũi tên:} chuỗi \texttt{ESC [ A/B/C/D} (hoặc \texttt{ESC O \ldots}) được đổi thành lên, xuống, phải, trái. \texttt{ESC} đứng một mình là phím Esc. \texttt{Enter} nhận cả \texttt{\textbackslash r} và \texttt{\textbackslash n}. Chữ hoa được đổi thành chữ thường.
+    \item \textbf{Phím mũi tên:} chuỗi \texttt{ESC [ A/B/C/D} (hoặc \texttt{ESC O \ldots}) được đổi thành lên, xuống, phải, trái. Mũi tên kèm Shift, Ctrl hoặc Alt (\texttt{ESC [ 1 ; 2 D}) được nhận như mũi tên thường. \texttt{ESC} đứng một mình là phím Esc. \texttt{Enter} nhận cả \texttt{\textbackslash r} và \texttt{\textbackslash n}. Chữ hoa được đổi thành chữ thường.
     \item \textbf{Trả lại terminal:} \texttt{stopInput()} khôi phục cài đặt termios cũ, hiện lại con trỏ và rời màn hình phụ. Hàm này được đăng ký với \texttt{atexit} và được gọi trong bộ xử lý tín hiệu \texttt{SIGINT}, \texttt{SIGTERM}, \texttt{SIGHUP}, nên thoát bằng \texttt{q} hay Ctrl-C đều trả terminal về như cũ.
 \end{itemize}
 

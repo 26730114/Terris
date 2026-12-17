@@ -54,7 +54,7 @@ flowchart LR
 
 - **Đọc phím:** `readKey()` được gọi đến khi hết phím. Mỗi phím bật cờ `dirty` để vẽ lại.
 - **Trọng lực:** khi đang chơi, nếu thời gian từ lần rơi trước đạt `getDropTicks(level) × 50` ms thì gọi `stepDown()`. Ở level 1 là 500 ms, giảm 50 ms mỗi level, nhanh nhất 100 ms. Rơi chậm, thả nhanh và Hold đặt lại mốc thời gian này.
-- **Trễ khóa khối:** khối chạm đáy chưa khóa ngay mà chờ 500 ms ở mọi level (`lockReady`), để người chơi kịp trượt hoặc xoay vào lỗ. Mỗi lần di chuyển ngang hoặc xoay thành công tính lại 500 ms, tối đa 15 lần cho một khối. Thả nhanh vẫn khóa ngay.
+- **Trễ khóa khối:** khối chạm đáy chưa khóa ngay mà chờ 500 ms ở mọi level (`lockReady`), để người chơi kịp trượt hoặc xoay vào lỗ. Mỗi lần di chuyển ngang hoặc xoay thành công tính lại 500 ms, tối đa 15 lần cho một khối. Khi khối rơi xuống hàng thấp hơn chỗ đã chạm, 500 ms được tính lại từ đầu. Thả nhanh vẫn khóa ngay.
 - **Vẽ lại:** chỉ vẽ khi cờ `dirty` bật, khi cửa sổ đổi kích thước, hoặc khi khung bảng đang nháy sáng.
 
 ## 2. Các màn hình
@@ -107,7 +107,7 @@ Các phím di chuyển, xoay, rơi và giữ khối được liệt kê trong b�
 Phần nhận phím nằm trong `src/input.cpp`.
 
 - **Chế độ thô (termios):** `startInput()` tắt `ICANON` và `ECHO`, đặt `VMIN = 0`, `VTIME = 0`. Phím có tác dụng ngay, không cần Enter, không hiện chữ lên màn hình, và `read()` không chờ khi chưa có phím.
-- **Phím mũi tên:** chuỗi `ESC [ A/B/C/D` (hoặc `ESC O ...`) được đổi thành lên, xuống, phải, trái. `ESC` đứng một mình là phím Esc. `Enter` nhận cả `\r` và `\n`. Chữ hoa được đổi thành chữ thường.
+- **Phím mũi tên:** chuỗi `ESC [ A/B/C/D` (hoặc `ESC O ...`) được đổi thành lên, xuống, phải, trái. Mũi tên kèm Shift, Ctrl hoặc Alt (`ESC [ 1 ; 2 D`) được nhận như mũi tên thường. `ESC` đứng một mình là phím Esc. `Enter` nhận cả `\r` và `\n`. Chữ hoa được đổi thành chữ thường.
 - **Trả lại terminal:** `stopInput()` khôi phục cài đặt termios cũ, hiện lại con trỏ và rời màn hình phụ. Hàm này được đăng ký với `atexit`, và được gọi trong bộ xử lý tín hiệu `SIGINT`, `SIGTERM`, `SIGHUP`, nên thoát bằng `q` hay Ctrl-C đều trả terminal về như cũ.
 
 ## 5. Bảng phím

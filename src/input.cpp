@@ -71,6 +71,10 @@ int readKey() {
             state = EscapeState::None;
             return KEY_ESC;
         }
+        if (c >= 0x20 && c <= 0x3f) {
+            deadline = Clock::now() + escapeDelay;
+            continue;
+        }
         state = EscapeState::None;
         if (c == 'A') return KEY_UP;
         if (c == 'B') return KEY_DOWN;
