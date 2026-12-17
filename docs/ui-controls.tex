@@ -54,6 +54,7 @@ Mỗi vòng lặp trong \texttt{src/main.cpp} làm lần lượt các việc sau
 \begin{enumerate}
     \item \textbf{Đọc phím:} gọi \texttt{readKey()} đến khi hết phím đang chờ. Mỗi phím bật cờ \texttt{dirty} để vẽ lại.
     \item \textbf{Trọng lực:} khi đang chơi, nếu thời gian từ lần rơi trước đạt \texttt{getDropTicks(level)} $\times 50$~ms thì gọi \texttt{stepDown()}. Ở level 1 là 500~ms, giảm 50~ms mỗi level, nhanh nhất 100~ms. Rơi chậm, thả nhanh và Hold đặt lại mốc thời gian này.
+    \item \textbf{Trễ khóa khối:} khối chạm đáy chưa khóa ngay mà chờ 500~ms ở mọi level (\texttt{lockReady}), để người chơi kịp trượt hoặc xoay vào lỗ. Mỗi lần di chuyển ngang hoặc xoay thành công tính lại 500~ms, tối đa 15 lần cho một khối. Thả nhanh vẫn khóa ngay.
     \item \textbf{Nhạc nền:} phát lại bài nhạc nếu bài trước đã hết.
     \item \textbf{Vẽ lại:} chỉ vẽ khi cờ \texttt{dirty} bật, khi cửa sổ đổi kích thước, hoặc khi khung bảng đang nháy sáng.
     \item \textbf{Nghỉ 8~ms} rồi lặp lại.

@@ -8,7 +8,7 @@ Tài liệu ca kiểm thử cho các chức năng của dự án `Terris` (mã n
 make test
 ```
 
-Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (22/22)` và không sinh tệp `highscore.txt` dư trong thư mục làm việc.
+Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (23/23)` và không sinh tệp `highscore.txt` dư trong thư mục làm việc.
 
 ## 2. Danh sách ca kiểm thử và kết quả
 
@@ -35,6 +35,7 @@ Kết quả mong đợi: `ALL_TETRIS_TESTS_PASSED (22/22)` và không sinh tệp
 | TC-19 | E7-S5 | Xoay khối T (`Block::rotate`) | Tạo khối T bằng `makeBlock(2)`, xoay 4 lần | Lần 1 xoay đúng 90° theo chiều kim đồng hồ; sau 4 lần về đúng hình ban đầu | Khớp mong đợi sau khi gộp PR `#24` (`test_tetris.cpp`) | Đạt |
 | TC-20 | E7-S5 | Xoay khối O (`OBlock::rotate`) | Tạo khối O bằng `makeBlock(1)`, xoay 1 lần | Hình không đổi | Khớp mong đợi sau khi gộp PR `#24` (`test_tetris.cpp`) | Đạt |
 | TC-21 | E7-S5 | Xoay khối I (`IBlock`) | Tạo khối I bằng `makeBlock(0)`, xoay 4 lần | Xoay trong khung 4 x 4: thành cột 2, rồi hàng 2; sau 4 lần về hình ban đầu | Khớp mong đợi sau khi gộp PR `#24` (`test_tetris.cpp`) | Đạt |
+| TC-22 | — | Trễ khóa khối (`lockReady`, `extendLockDelay`) | Khối L nằm dưới gạch nhô ra, trượt trái vào lỗ rồi chờ; lặp lại quá `MAX_LOCK_RESETS` lần | Chưa khóa trước 500 ms; trượt được vào lỗ và tính lại 500 ms; quá 15 lần thì không gia hạn nữa | Khớp mong đợi (`test_tetris.cpp`) | Đạt |
 
 ## 3. Tổng hợp lỗi đã sửa và hạng mục theo dõi
 

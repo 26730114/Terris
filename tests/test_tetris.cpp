@@ -433,8 +433,38 @@ int main() {
         delete bar;
     }
 
+    {
+        resetGame();
+        clearBoard();
+        for (int x = 2; x <= 4; x++) board[H - 3][x] = 1;
+        loadPiece(6);
+        px = 5;
+        py = H - 3;
+        assert(!lockReady(1000));
+        py++;
+        assert(!fits(cur, px, py + 1));
+        assert(!lockReady(1000));
+        assert(!lockReady(1000 + LOCK_DELAY_MS - 1));
+        assert(fits(cur, px - 1, py));
+        px--;
+        extendLockDelay();
+        assert(!lockReady(1000 + LOCK_DELAY_MS));
+        assert(lockReady(1000 + 2 * LOCK_DELAY_MS));
+        resetLockDelay();
+        for (int k = 0; k < MAX_LOCK_RESETS; k++) {
+            assert(!lockReady(5000));
+            extendLockDelay();
+        }
+        assert(!lockReady(5000));
+        extendLockDelay();
+        assert(lockReady(5000 + LOCK_DELAY_MS));
+        stepDown();
+        assert(board[H - 1][4] == 7);
+        assert(!lockReady(9000));
+    }
+
     std::remove(tmpHighScore);
 
-    std::cout << "ALL_TETRIS_TESTS_PASSED (22/22)" << std::endl;
+    std::cout << "ALL_TETRIS_TESTS_PASSED (23/23)" << std::endl;
     return 0;
 }

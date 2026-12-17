@@ -146,6 +146,7 @@ Vòng lặp chính và sơ đồ chuyển màn hình có ở [Giao diện, đi�
 | Cách xoay của một loại khối | `src/blocks.cpp` |
 | Dịch khối khi xoay sát tường | `rotate()` trong `src/board.cpp` |
 | Cách tính điểm, level, tốc độ rơi | `calcLineScore`, `calcLevel`, `getDropTicks` trong `src/game.cpp` |
+| Thời gian chờ trước khi khóa khối | `LOCK_DELAY_MS`, `MAX_LOCK_RESETS` trong `src/game.h` |
 | Phím điều khiển | Vòng lặp trong `src/main.cpp`; phím đặc biệt mới thì thêm vào `src/input.h` và `readKey()` |
 | Bố cục, màu giao diện | `src/render.cpp` |
 | Nhạc, hiệu ứng âm thanh | `makeMusic`, `makeSfx` trong `src/sound.cpp` |
