@@ -8,6 +8,8 @@ using namespace std;
 const char* HIGHSCORE_FILE = "highscore.txt";
 int score = 0, level = 1, totalLines = 0, highScore = 0;
 bool gameOver = false;
+static long long groundedAt = -1;
+static int lockResets = 0;
 
 int loadHighScore(const char* path) {
     ifstream fin(path);
@@ -63,7 +65,28 @@ int getDropTicks(int curLevel) {
     return ticks < 2 ? 2 : ticks;
 }
 
+void resetLockDelay() {
+    groundedAt = -1;
+    lockResets = 0;
+}
+
+void extendLockDelay() {
+    if (groundedAt < 0 || lockResets >= MAX_LOCK_RESETS) return;
+    groundedAt = -1;
+    lockResets++;
+}
+
+bool lockReady(long long now) {
+    if (fits(cur, px, py + 1)) {
+        groundedAt = -1;
+        return false;
+    }
+    if (groundedAt < 0) groundedAt = now;
+    return now - groundedAt >= LOCK_DELAY_MS;
+}
+
 void resetGame() {
+    resetLockDelay();
     updateHighScore();
     initBoard();
     resetBag();
@@ -76,6 +99,7 @@ void resetGame() {
 }
 
 int lockPiece() {
+    resetLockDelay();
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             if (cur[i][j]) board[py + i][px + j] = curType + 1;

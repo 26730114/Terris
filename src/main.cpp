@@ -108,16 +108,19 @@ int main() {
                     playSfx(SFX_SELECT);
                     beginGame();
                 } else if (k == KEY_LEFT || k == 'a') {
-                    if (fits(cur, px - 1, py)) { px--; playSfx(SFX_MOVE); }
+                    if (fits(cur, px - 1, py)) { px--; extendLockDelay(); playSfx(SFX_MOVE); }
                 } else if (k == KEY_RIGHT || k == 'd') {
-                    if (fits(cur, px + 1, py)) { px++; playSfx(SFX_MOVE); }
+                    if (fits(cur, px + 1, py)) { px++; extendLockDelay(); playSfx(SFX_MOVE); }
                 } else if (k == KEY_UP || k == 'w' || k == 'x') {
                     int before[4][4];
                     memcpy(before, cur, sizeof before);
                     int bx = px;
                     // Only play the sound for a visible rotation or a successful wall kick.
                     rotate();
-                    if (memcmp(before, cur, sizeof before) != 0 || bx != px) playSfx(SFX_ROTATE);
+                    if (memcmp(before, cur, sizeof before) != 0 || bx != px) {
+                        extendLockDelay();
+                        playSfx(SFX_ROTATE);
+                    }
                 } else if (k == KEY_DOWN || k == 's') {
                     if (fits(cur, px, py + 1)) {
                         py++;
@@ -132,6 +135,7 @@ int main() {
                 } else if (k == 'c') {
                     if (!holdUsed) {
                         if (!hold()) gameOver = true;
+                        resetLockDelay();
                         playSfx(SFX_HOLD);
                         lastDrop = nowMs();
                     }
@@ -155,6 +159,7 @@ int main() {
                 } else if (screen == PAUSE && (k == 'p' || k == KEY_ESC)) {
                     screen = PLAY;
                     lastDrop = nowMs();
+                    resetLockDelay();
                     startMusic();
                 } else if (screen == OVER && k == 'r') {
                     beginGame();
@@ -168,6 +173,7 @@ int main() {
                         if (sel == 0) {
                             screen = PLAY;
                             lastDrop = nowMs();
+                            resetLockDelay();
                             startMusic();
                         } else if (sel == 1) beginGame();
                         else quitGame();
@@ -179,7 +185,8 @@ int main() {
             }
         }
 
-        if (screen == PLAY && nowMs() - lastDrop >= getDropTicks(level) * 50LL) {
+        bool fallDue = nowMs() - lastDrop >= getDropTicks(level) * 50LL;
+        if (screen == PLAY && (fits(cur, px, py + 1) ? fallDue : lockReady(nowMs()))) {
             lastDrop = nowMs();
             int oldLevel = level;
             afterLock(stepDown(), oldLevel);

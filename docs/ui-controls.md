@@ -54,6 +54,7 @@ flowchart LR
 
 - **Đọc phím:** `readKey()` được gọi đến khi hết phím. Mỗi phím bật cờ `dirty` để vẽ lại.
 - **Trọng lực:** khi đang chơi, nếu thời gian từ lần rơi trước đạt `getDropTicks(level) × 50` ms thì gọi `stepDown()`. Ở level 1 là 500 ms, giảm 50 ms mỗi level, nhanh nhất 100 ms. Rơi chậm, thả nhanh và Hold đặt lại mốc thời gian này.
+- **Trễ khóa khối:** khối chạm đáy chưa khóa ngay mà chờ 500 ms ở mọi level (`lockReady`), để người chơi kịp trượt hoặc xoay vào lỗ. Mỗi lần di chuyển ngang hoặc xoay thành công tính lại 500 ms, tối đa 15 lần cho một khối. Thả nhanh vẫn khóa ngay.
 - **Vẽ lại:** chỉ vẽ khi cờ `dirty` bật, khi cửa sổ đổi kích thước, hoặc khi khung bảng đang nháy sáng.
 
 ## 2. Các màn hình
