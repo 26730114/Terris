@@ -9,6 +9,7 @@
 #include "../src/blocks.h"
 #include "../src/board.h"
 #include "../src/game.h"
+#include "../src/input.h"
 
 static void clearBoard() {
     for (int y = 0; y < H; y++)
@@ -463,8 +464,56 @@ int main() {
         assert(!lockReady(9000));
     }
 
+    for (int type = 0; type < 7; type++) {
+        resetGame();
+        clearBoard();
+        loadPiece(type);
+        py += dropDistance();
+        int flat[4][4];
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++) flat[i][j] = cur[i][j];
+        rotate();
+        bool turned = false;
+        for (int i = 0; i < 4; i++)
+            for (int j = 0; j < 4; j++)
+                if (flat[i][j] != cur[i][j]) turned = true;
+        assert(turned == (type != 1));
+        assert(fits(cur, px, py) && !fits(cur, px, py + 1));
+    }
+
+    {
+        resetGame();
+        clearBoard();
+        board[12][3] = board[12][4] = 1;
+        loadPiece(1);
+        py = 10;
+        for (int k = 0; k < MAX_LOCK_RESETS; k++) {
+            assert(!lockReady(1000));
+            extendLockDelay();
+        }
+        assert(!lockReady(1000));
+        px = 6;
+        extendLockDelay();
+        py = H - 2;
+        assert(!lockReady(3000));
+        assert(!lockReady(3000 + LOCK_DELAY_MS - 1));
+        assert(lockReady(3000 + LOCK_DELAY_MS));
+    }
+
+    {
+        int fds[2];
+        assert(pipe(fds) == 0);
+        const char keys[] = "\x1b[1;2D\x1b[1;2C\x1b[1;2A\x1b[1;2B\x1b[3~\x1b[Da";
+        assert(write(fds[1], keys, sizeof keys - 1) == (ssize_t)(sizeof keys - 1));
+        close(fds[1]);
+        assert(dup2(fds[0], STDIN_FILENO) == STDIN_FILENO);
+        close(fds[0]);
+        const int expected[] = {KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_LEFT, 'a', KEY_NONE};
+        for (int key : expected) assert(readKey() == key);
+    }
+
     std::remove(tmpHighScore);
 
-    std::cout << "ALL_TETRIS_TESTS_PASSED (23/23)" << std::endl;
+    std::cout << "ALL_TETRIS_TESTS_PASSED (26/26)" << std::endl;
     return 0;
 }

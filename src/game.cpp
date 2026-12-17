@@ -9,7 +9,7 @@ const char* HIGHSCORE_FILE = "highscore.txt";
 int score = 0, level = 1, totalLines = 0, highScore = 0;
 bool gameOver = false;
 static long long groundedAt = -1;
-static int lockResets = 0;
+static int lockResets = 0, groundedRow = -1;
 
 int loadHighScore(const char* path) {
     ifstream fin(path);
@@ -67,6 +67,7 @@ int getDropTicks(int curLevel) {
 
 void resetLockDelay() {
     groundedAt = -1;
+    groundedRow = -1;
     lockResets = 0;
 }
 
@@ -81,7 +82,8 @@ bool lockReady(long long now) {
         groundedAt = -1;
         return false;
     }
-    if (groundedAt < 0) groundedAt = now;
+    if (groundedAt < 0 || py > groundedRow) groundedAt = now;
+    if (py > groundedRow) groundedRow = py;
     return now - groundedAt >= LOCK_DELAY_MS;
 }
 

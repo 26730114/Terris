@@ -67,7 +67,7 @@ Logic lõi nằm trong hai module: \texttt{src/board} giữ bảng và khối, \
     \item \texttt{rotate()} xoay khối $90^\circ$ theo chiều kim đồng hồ trong khung riêng của khối.
     \item Cỡ khung $n$ là chỉ số hàng hoặc cột lớn nhất có ô thân khối, cộng 1: $2$ cho O, $3$ cho T, S, Z, J, L, $4$ cho I.
     \item Trong khung $n\times n$, ô $(i, j)$ chuyển sang $(j, n - 1 - i)$. Nhờ khung riêng, khối O xoay xong vẫn đứng yên tại chỗ.
-    \item Sau khi xoay, hàm thử lần lượt độ dịch ngang $0, -1, +1, -2, +2$ (dịch tường đơn giản). Vị trí đầu tiên vừa thì được nhận; không vị trí nào vừa thì khối giữ nguyên hình cũ.
+    \item Sau khi xoay, hàm thử lần lượt độ dịch ngang $0, -1, +1, -2, +2$ (dịch tường đơn giản). Nếu cả năm vị trí đều vướng, hàm nhấc khối lên 1 hàng (khối I tối đa 2 hàng) rồi thử lại. Vị trí đầu tiên vừa thì được nhận; không vị trí nào vừa thì khối giữ nguyên hình cũ.
 \end{itemize}
 
 \subsection{Khoảng thả, rơi và thả nhanh}

@@ -99,11 +99,15 @@ void rotate() {
     int rotated[4][4];
     fallingBlock->copyTo(rotated);
     const int kicks[] = {0, -1, 1, -2, 2};
-    for (int kick : kicks) {
-        if (fits(rotated, px + kick, py)) {
-            px += kick;
-            fallingBlock->copyTo(cur);
-            return;
+    const int maxLift = curType == 0 ? 2 : 1;
+    for (int lift = 0; lift <= maxLift; lift++) {
+        for (int kick : kicks) {
+            if (fits(rotated, px + kick, py - lift)) {
+                px += kick;
+                py -= lift;
+                fallingBlock->copyTo(cur);
+                return;
+            }
         }
     }
 
