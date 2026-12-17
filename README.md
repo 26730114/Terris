@@ -47,11 +47,16 @@ In menus, use `↑` and `↓` to choose and `Enter` to confirm.
 | File | What it holds |
 |------|---------------|
 | `src/board.h`, `src/board.cpp` | Board, the 7 pieces and their colors, collision, spawn, 7-bag, hold, rotation, drop distance, row clearing |
+| `src/blocks.h`, `src/blocks.cpp` | `Block` class and its `IBlock` and `OBlock` subclasses: piece shape and rotation |
 | `src/game.h`, `src/game.cpp` | Score, level, high score, game over, reset, locking, gravity step, hard drop |
 | `src/input.h`, `src/input.cpp` | Raw terminal mode (termios), key reading including arrow keys, terminal size |
 | `src/render.h`, `src/render.cpp` | Start, help, game, pause and game over screens |
 | `src/sound.h`, `src/sound.cpp` | Music and sound effects, generated as WAV files at startup and played in the background |
 | `src/main.cpp` | Game loop, screens and key handling |
+
+`SPEC.md` and `Board.cpp` are the first SDL3 prototype. The game does not use them.
+
+Module diagram, class diagram and where to change each feature: [`docs/source-code.md`](docs/source-code.md) (Vietnamese).
 
 ## Troubleshooting
 
